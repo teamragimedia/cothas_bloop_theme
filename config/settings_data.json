@@ -9,6 +9,8 @@
  */
 {
   "current": {
+    "base_font": "bricolage_grotesque_n4",
+    "accent_font": "bricolage_grotesque_n4",
     "sections": {
       "announcement-bar": {
         "type": "announcement-bar",
