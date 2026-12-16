@@ -1,0 +1,497 @@
+{%- liquid
+  assign pvr_has_slides = false
+  assign pvr_slide_count = 0
+  assign pvr_modal_slide_count = 0
+  for pvr_i in (1..8)
+    assign pvr_show_key = 'show_' | append: pvr_i
+    assign pvr_video_key = 'video_' | append: pvr_i
+    assign pvr_show = block.settings[pvr_show_key]
+    assign pvr_video = block.settings[pvr_video_key]
+    if pvr_show
+      if request.design_mode
+        assign pvr_has_slides = true
+        assign pvr_slide_count = pvr_slide_count | plus: 1
+      elsif pvr_video != blank
+        assign pvr_has_slides = true
+        assign pvr_slide_count = pvr_slide_count | plus: 1
+        assign pvr_modal_slide_count = pvr_modal_slide_count | plus: 1
+      endif
+    endif
+  endfor
+-%}
+{%- if pvr_has_slides -%}
+  {%- liquid
+    if settings.typography_preset == 'avant_garde'
+      assign weight = settings.accent_icon_weight
+      if settings.swap_fonts
+        assign weight = settings.base_icon_weight
+      endif
+    else
+      assign weight = settings.base_icon_weight
+      if settings.swap_fonts
+        assign weight = settings.accent_icon_weight
+      endif
+    endif
+    if settings.typography_preset == 'custom'
+      assign weight = settings.custom_icon_weight
+    endif
+
+    if block.settings.corner_radius == 'default'
+      assign pvr_radius_value = 'var(--images-and-section-radius)'
+    else
+      assign pvr_radius_value = block.settings.corner_radius
+    endif
+
+    assign pvr_desktop_item_width = block.settings.desktop_item_width | times: 1
+    assign pvr_desktop_item_size = pvr_desktop_item_width | floor
+
+    assign pvr_hide_desktop_nav = false
+    if pvr_slide_count <= pvr_desktop_item_size
+      assign pvr_hide_desktop_nav = true
+    endif
+
+
+    comment
+      Product card typography (mirrors shoppable-media-slider).
+    endcomment
+    assign pvr_uppercase_title = false
+    assign pvr_bolder_title = false
+    if settings.typography_preset == 'custom' and settings.product_title_size == 'default'
+      if settings.uppercase_body_s
+        assign pvr_uppercase_title = true
+      endif
+      if settings.bolder_font_body_s
+        assign pvr_bolder_title = true
+      endif
+    endif
+
+    assign pvr_uppercase_price = false
+    assign pvr_bolder_price = false
+    if settings.typography_preset == 'custom' and settings.product_price_size == 'default'
+      if settings.uppercase_body_s
+        assign pvr_uppercase_price = true
+      endif
+      if settings.bolder_font_body_s
+        assign pvr_bolder_price = true
+      endif
+    endif
+
+    assign pvr_uppercase_vendor = false
+    assign pvr_bolder_vendor = false
+    if settings.typography_preset == 'custom' and settings.product_text_size == 'default'
+      if settings.uppercase_body_s
+        assign pvr_uppercase_vendor = true
+      endif
+      if settings.bolder_font_body_s
+        assign pvr_bolder_vendor = true
+      endif
+    endif
+
+    assign pvr_max_chars = block.settings.max_product_name_characters
+  -%}
+
+  {% style %}
+    .pvr-block--{{ block.id }} {
+      --corner-radius: {{ pvr_radius_value }};
+      --aspect-ratio: {{ block.settings.media_ratio }};
+      --reduce-items: 1;
+      --grid-gap: 12px;
+      --desktop-item-width: calc((100% - (12px * ({{ pvr_desktop_item_size }} - var(--reduce-items)))) / ({{ pvr_desktop_item_width }} - (var(--reduce-items) - 1)));
+      --mobile-item-width: {{ block.settings.mobile_item_min_width }}px;
+    }
+
+    @media screen and (max-width: 1400px) {
+      {%- if pvr_desktop_item_size >= 6 -%}
+        .pvr-block--{{ block.id }} { --reduce-items: 2; }
+      {%- endif -%}
+    }
+
+    @media screen and (max-width: 1200px) {
+      {%- if pvr_desktop_item_size >= 6 -%}
+        .pvr-block--{{ block.id }} { --reduce-items: 3; }
+      {%- elsif pvr_desktop_item_size >= 5 -%}
+        .pvr-block--{{ block.id }} { --reduce-items: 2; }
+      {%- endif -%}
+    }
+
+    @media screen and (max-width: 1024px) {
+      .pvr-block--{{ block.id }} {
+        --desktop-item-width: var(--mobile-item-width);
+      }
+    }
+  {% endstyle %}
+
+  <div
+    class="pvr-block pvr-block--{{ block.id }} section-block"
+    style="--spacing: {{ block.settings.top_spacing }}; --mobile-spacing: {{ block.settings.mobile_top_spacing }};"
+    {{ block.shopify_attributes }}
+  >
+    <div class="pvr-block__header">
+      {%- if block.settings.heading != blank -%}
+        {%- liquid
+          assign heading_text = block.settings.heading
+          assign final_text = ''
+          assign split_text_curly = heading_text | split: '{'
+          for part in split_text_curly
+            if part contains '}'
+              assign split_curly = part | split: '}'
+              assign styled_text = split_curly[0]
+              assign after_curly = split_curly[1]
+              assign final_text = final_text | append: '<span class="styled">' | append: styled_text | append: '</span>' | append: after_curly
+            else
+              assign final_text = final_text | append: part
+            endif
+          endfor
+        -%}
+        <p
+          class="pvr-block__heading slider__heading custom-heading block-heading--{{ settings.typography_preset }}
+            {%- if block.settings.heading_size != 'default' %} {{ block.settings.heading_size }}
+            {%- else %}{% if settings.typography_preset == 'custom' %}{% if settings.uppercase_body_s %} uppercase{% endif %}{% if settings.bolder_font_body_s %} bolder-font{% endif %}{% endif %}{% endif %}"
+        >
+          {{ final_text }}
+        </p>
+      {%- endif -%}
+
+      <div class="pvr-slider__controls{% if pvr_hide_desktop_nav %} pvr-slider__controls--no-desktop-nav{% endif %}">
+        <button
+          class="pvr-slider__btn pvr-slider__btn--prev"
+          aria-label="{{ 'accessibility.previous_slide' | t }}"
+        >
+          <span class="pvr-icon">
+            {%- assign pvr_arrow_prev = 'arrow-long-left-' | append: weight -%}
+            {%- render 'icon-accordion-2', icon: pvr_arrow_prev -%}
+          </span>
+        </button>
+        <button
+          class="pvr-slider__btn pvr-slider__btn--next"
+          aria-label="{{ 'accessibility.next_slide' | t }}"
+        >
+          <span class="pvr-icon">
+            {%- assign pvr_arrow_next = 'arrow-long-right-' | append: weight -%}
+            {%- render 'icon-accordion-2', icon: pvr_arrow_next -%}
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <product-video-reels
+      class="pvr-slider swiper"
+      data-section-id="{{ section.id }}"
+      data-block-id="{{ block.id }}"
+    >
+      <ul class="swiper-wrapper pvr-slider__wrapper">
+        {%- for pvr_i in (1..8) -%}
+          {%- liquid
+            assign pvr_show_key = 'show_' | append: pvr_i
+            assign pvr_video_key = 'video_' | append: pvr_i
+            assign pvr_thumb_key = 'thumbnail_' | append: pvr_i
+
+            assign pvr_show = block.settings[pvr_show_key]
+            assign pvr_video = block.settings[pvr_video_key]
+            assign pvr_thumb = block.settings[pvr_thumb_key]
+
+            assign pvr_visible = false
+            if request.design_mode
+              if pvr_show
+                assign pvr_visible = true
+              endif
+            elsif pvr_show and pvr_video != blank
+              assign pvr_visible = true
+            endif
+          -%}
+
+          {%- if pvr_visible -%}
+            {%- liquid
+              assign pvr_lazy_onload = 'this.closest("figure").classList.add("lazyloaded");'
+            -%}
+            <li class="swiper-slide pvr-slide">
+              <div class="pvr-slide__media">
+                {%- if pvr_thumb != blank -%}
+                  {%- if settings.images_loading != 'disable' -%}
+                    <figure class="lazy-image lazy-image--{{ settings.images_loading }}" style="--asp-rat: {{ pvr_thumb.aspect_ratio }}">
+                  {%- endif -%}
+                  {{
+                    pvr_thumb
+                    | image_url: width: 600
+                    | image_tag:
+                      class: 'pvr-thumb',
+                      loading: 'lazy',
+                      widths: '300, 600',
+                      sizes: '(max-width: 600px) 50vw, 300px',
+                      alt: pvr_thumb.alt,
+                      draggable: false,
+                      onload: pvr_lazy_onload
+                  }}
+                  {%- if settings.images_loading != 'disable' -%}
+                    {%- unless settings.images_loading == 'fade_scale' -%}
+                      <div class="lazy-image__preloader lazy-image__preloader-{{ settings.images_loading }}" aria-hidden="true">
+                        <img alt="{{ pvr_thumb.alt | escape }}" src="{{ pvr_thumb | image_url: width: 10 }}" draggable="false" width="10" height="10">
+                      </div>
+                    {%- endunless -%}
+                    </figure>
+                  {%- endif -%}
+
+                {%- elsif pvr_video != blank and pvr_video.preview_image != blank -%}
+                  {%- if settings.images_loading != 'disable' -%}
+                    <figure class="lazy-image lazy-image--{{ settings.images_loading }}" style="--asp-rat: {{ pvr_video.preview_image.aspect_ratio }}">
+                  {%- endif -%}
+                  {{
+                    pvr_video.preview_image
+                    | image_url: width: 600
+                    | image_tag:
+                      class: 'pvr-thumb',
+                      loading: 'lazy',
+                      widths: '300, 600',
+                      sizes: '(max-width: 600px) 50vw, 300px',
+                      alt: pvr_video.alt,
+                      draggable: false,
+                      onload: pvr_lazy_onload
+                  }}
+                  {%- if settings.images_loading != 'disable' -%}
+                    {%- unless settings.images_loading == 'fade_scale' -%}
+                      <div class="lazy-image__preloader lazy-image__preloader-{{ settings.images_loading }}" aria-hidden="true">
+                        <img alt="{{ pvr_video.alt | escape }}" src="{{ pvr_video.preview_image | image_url: width: 10 }}" draggable="false" width="10" height="10">
+                      </div>
+                    {%- endunless -%}
+                    </figure>
+                  {%- endif -%}
+
+                {%- elsif request.design_mode -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg pvr-thumb' }}
+                {%- endif -%}
+
+                <button class="pvr-slide__play" aria-label="{{ 'accessibility.play_video' | t }}" tabindex="-1" aria-hidden="true">
+                  {%- assign pvr_play_icon = 'play-' | append: weight -%}
+                  {%- render 'icon-accordion', icon: pvr_play_icon -%}
+                </button>
+              </div>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+
+      {%- if block.settings.show_scrollbar -%}
+        <div class="product-video-reels__scrollbar swiper-scrollbar"></div>
+      {%- endif -%}
+    </product-video-reels>
+  </div>
+
+  <div
+    id="pvr-modal-{{ block.id }}"
+    class="pvr-modal none-autoplay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ 'sections.video_reels_slider.modal_label' | t }}"
+    tabindex="-1"
+    style="--corner-radius: {{ pvr_radius_value }}; --aspect-ratio: {{ block.settings.media_ratio }}; --aspect-ratio-factor: calc({{ block.settings.media_ratio }});"
+  >
+    <div class="pvr-modal__backdrop"></div>
+    <button class="pvr-modal__close button-close" aria-label="{{ 'accessibility.close' | t }}">
+      {%- assign pvr_close_icon = 'cross-' | append: weight -%}
+      {%- render 'icon', icon: pvr_close_icon -%}
+    </button>
+    <div class="pvr-modal__shell">
+      <div class="pvr-modal__slider-area">
+        <div class="pvr-modal__swiper swiper">
+          <ul class="swiper-wrapper pvr-modal__wrapper">
+            {%- for pvr_i in (1..8) -%}
+              {%- liquid
+                assign pvr_video_key = 'video_' | append: pvr_i
+                assign pvr_show_key = 'show_' | append: pvr_i
+                assign pvr_prod_key = 'product_' | append: pvr_i
+
+                assign pvr_show = block.settings[pvr_show_key]
+                assign pvr_video = block.settings[pvr_video_key]
+                assign pvr_prod = block.settings[pvr_prod_key]
+
+                assign pvr_visible = false
+                if pvr_show and pvr_video != blank
+                  assign pvr_visible = true
+                endif
+              -%}
+
+              {%- if pvr_visible -%}
+                <li class="swiper-slide pvr-modal__slide">
+                  <div class="pvr-modal__media">
+                    {%- assign pvr_poster = pvr_video.preview_image | image_url: width: 800 -%}
+                    {%- if pvr_video.preview_image != blank -%}
+                      <img
+                        class="pvr-modal__thumb"
+                        data-poster="{{ pvr_poster }}"
+                        alt="{{ pvr_video.alt | escape }}"
+                        draggable="false"
+                        aria-hidden="true"
+                        width="800"
+                        height="800"
+                      >
+                    {%- endif -%}
+                    <video
+                      class="pvr-modal__video"
+                      preload="none"
+                      playsinline
+                      loop
+                      muted
+                      {%- if pvr_video.preview_image == blank and pvr_poster != blank %} poster="{{ pvr_poster }}"{% endif -%}
+                    >
+                      {%- for source in pvr_video.sources -%}
+                        <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                      {%- endfor -%}
+                    </video>
+
+                    {%- if block.settings.enable_mute or block.settings.enable_pause -%}
+                      <div class="pvr-modal__controls">
+                        {%- if block.settings.enable_pause -%}
+                          <button class="pvr-modal__control pvr-modal__control--playback play" aria-label="{{ 'accessibility.pause' | t }}">
+                            <span class="pvr-modal__control-icon icon--pause">{%- render 'icon', icon: 'pause' -%}</span>
+                            <span class="pvr-modal__control-icon icon--play">{%- render 'icon', icon: 'play' -%}</span>
+                          </button>
+                        {%- endif -%}
+                        {%- if block.settings.enable_mute -%}
+                          <button class="pvr-modal__control pvr-modal__control--sound mute" aria-label="{{ 'accessibility.unmute' | t }}">
+                            <span class="pvr-modal__control-icon icon--mute">{%- render 'icon', icon: 'mute' -%}</span>
+                            <span class="pvr-modal__control-icon icon--unmute">{%- render 'icon', icon: 'unmute' -%}</span>
+                          </button>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if pvr_prod != blank -%}
+                    {%- liquid
+                      assign pvr_prod_has_variants = false
+                      if pvr_prod.variants.size > 1
+                        assign pvr_prod_has_variants = true
+                      endif
+                      assign pvr_product_form_id = 'pvr-quick-add-' | append: block.id | append: '-' | append: pvr_prod.id
+                    -%}
+                    <div class="pvr-modal__product">
+                      <a href="{{ pvr_prod.url }}" class="pvr-modal__product-link" aria-label="{{ pvr_prod.title | escape }}">
+                        {%- if pvr_prod.featured_image != blank -%}
+                          <div
+                            class="pvr-modal__product-img-wrap{% if settings.enable_blending %} enable-blending{% endif %}"
+                            style="--aspect-ratio: {{ block.settings.image_ratio }}; --focal-point: {{ block.settings.focal_point }};"
+                          >
+                            {{
+                              pvr_prod.featured_image
+                              | image_url: width: 160
+                              | image_tag:
+                                class: 'pvr-modal__product-img',
+                                loading: 'lazy',
+                                widths: '80, 160',
+                                sizes: '64px'
+                            }}
+                          </div>
+                        {%- endif -%}
+                        <div class="pvr-modal__product-info">
+                          {%- if block.settings.show_vendor and pvr_prod.vendor != blank -%}
+                            <p class="pvr-modal__product-vendor card__vendor card__vendor--{{ settings.typography_preset }}{% if settings.dim_text %} dim{% endif %}
+                              {%- if settings.typography_preset == 'custom' %}{% if settings.product_text_size != 'default' %} {{ settings.product_text_size }}{% else %}{% if pvr_uppercase_vendor %} uppercase{% endif %}{% if pvr_bolder_vendor %} bolder-font{% endif %}{% endif %}{% endif %}">
+                              {{ 'products.product.by_vendor' | t -}}
+                              {{- pvr_prod.vendor }}
+                            </p>
+                          {%- endif -%}
+
+                          <p class="pvr-modal__product-title card__title card__title--{{ settings.typography_preset }}
+                            {%- if settings.typography_preset == 'custom' %}{% if settings.product_title_size != 'default' %} {{ settings.product_title_size }}{% else %}{% if pvr_uppercase_title %} uppercase{% endif %}{% if pvr_bolder_title %} bolder-font{% endif %}{% endif %}{% endif %}">
+                            {%- if pvr_max_chars != blank and pvr_max_chars > 0 -%}
+                              {{ pvr_prod.title | escape | truncate: pvr_max_chars, '' -}}
+                              {%- if pvr_max_chars < pvr_prod.title.size %}...{% endif %}
+                            {%- else -%}
+                              {{ pvr_prod.title | escape }}
+                            {%- endif -%}
+                          </p>
+
+                          {%- if block.settings.show_price -%}
+                            <div class="pvr-modal__product-price card__price card__price--{{ settings.typography_preset }}
+                              {%- if settings.typography_preset == 'custom' %}{% if settings.product_price_size != 'default' %} {{ settings.product_price_size }}{% else %}{% if pvr_uppercase_price %} uppercase{% endif %}{% if pvr_bolder_price %} bolder-font{% endif %}{% endif %}{% endif %}">
+                              {%- render 'price',
+                                product: pvr_prod,
+                                in_card_product: true,
+                                uppercase_price: pvr_uppercase_price,
+                                bolder_price_font: pvr_bolder_price
+                              -%}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </a>
+
+                      {%- if block.settings.quick_buy != 'disable' and settings.disable_shopping_functionality == false -%}
+                        {%- capture pvr_cart_icon -%}
+                          {%- if settings.cart_name == 'basket' -%}
+                            {%- assign pvr_cart_icon_full = 'basket-' | append: weight -%}
+                            {%- render 'icon', icon: pvr_cart_icon_full -%}
+                          {%- elsif settings.cart_name == 'cart' -%}
+                            {%- assign pvr_cart_icon_full = 'shopping-cart-' | append: weight -%}
+                            {%- render 'icon', icon: pvr_cart_icon_full -%}
+                          {%- elsif settings.cart_name == 'bag' -%}
+                            {%- assign pvr_cart_icon_full = 'bag-' | append: weight -%}
+                            {%- render 'icon-accordion-2', icon: pvr_cart_icon_full -%}
+                          {%- endif -%}
+                        {%- endcapture -%}
+
+                        {%- capture pvr_add_to_cart_button -%}
+                          <button
+                            {% if pvr_prod_has_variants %}id="{{ pvr_product_form_id }}-submit"{% endif %}
+                            type="submit"
+                            name="add"
+                            class="product-slide-caption__add-to-cart-button quick pvr-modal__quick-add{% if block.settings.quick_buy == 'on_desktop' %} pvr-modal__quick-add--mobile-hidden{% endif %}"
+                            {% unless pvr_prod.available %}disabled{% endunless %}
+                            aria-label="{% if settings.cart_name == 'cart' %}{{ 'sections.cart.quick_add_to_cart' | t }}{% elsif settings.cart_name == 'bag' %}{{ 'sections.cart.quick_add_to_bag' | t }}{% else %}{{ 'sections.cart.quick_add_to_basket' | t }}{% endif %}"
+                          >
+                            <span class="icon">{{ pvr_cart_icon }}</span>
+                            <div class="loading-overlay__spinner loading-overlay__spinner--static">
+                              <svg class="spinner" aria-hidden="true" focusable="false" width="24px" height="24px" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                                <circle class="path" fill="none" stroke-width="5" stroke-linecap="round" cx="33" cy="33" r="30"></circle>
+                              </svg>
+                            </div>
+                          </button>
+                        {%- endcapture -%}
+
+                        {%- if pvr_prod_has_variants -%}
+                          <quick-view-button
+                            data-product-url="{{ pvr_prod.url | within: pvr_prod.collection }}"
+                            data-product-variant-url="{{ pvr_prod.selected_or_first_available_variant.url }}"
+                          >
+                            {{ pvr_add_to_cart_button }}
+                          </quick-view-button>
+                        {%- else -%}
+                          <add-to-cart
+                            data-variant-id="{{ pvr_prod.selected_or_first_available_variant.id }}"
+                            class="{% if settings.action_after_adding == 'cart_drawer' %}cart-drawer{% elsif settings.action_after_adding == 'success' %}cart-notification{% endif %}"
+                          >
+                            {{ pvr_add_to_cart_button }}
+                          </add-to-cart>
+                        {%- endif -%}
+                      {%- endif -%}
+                    </div>
+                  {%- else -%}
+                    <div class="pvr-modal__product-spacer" aria-hidden="true"></div>
+                  {%- endif -%}
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+
+        <div class="pvr-modal__progress">
+          <div class="pvr-modal__progress-bar"></div>
+        </div>
+
+        <div class="pvr-modal__nav-overlay" aria-hidden="true"{% if pvr_modal_slide_count <= 1 %} hidden{% endif %}>
+          <button class="pvr-modal__nav pvr-modal__nav--prev" aria-label="{{ 'accessibility.previous_slide' | t }}">
+            <span class="pvr-icon">
+              {%- assign pvr_modal_arrow_prev = 'arrow-left-' | append: weight -%}
+              {%- render 'icon-accordion', icon: pvr_modal_arrow_prev -%}
+            </span>
+          </button>
+          <button class="pvr-modal__nav pvr-modal__nav--next" aria-label="{{ 'accessibility.next_slide' | t }}">
+            <span class="pvr-icon">
+              {%- assign pvr_modal_arrow_next = 'arrow-right-' | append: weight -%}
+              {%- render 'icon-accordion', icon: pvr_modal_arrow_next -%}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}

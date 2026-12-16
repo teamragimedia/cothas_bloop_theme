@@ -1,0 +1,325 @@
+{% comment %}
+  Mobile product page layout (920px and below).
+  Usage (in the main product section, just above the schema tag):
+  render 'mobile-pdp-layout', product: product, section_id: section.id
+{% endcomment %}
+
+<style>
+  .mpl-thumbs, .mpl-arrow, .mpl-dots, .mpl-bar { display: none; }
+
+  @media screen and (max-width: 920px) {
+    {% assign root = '.main-product[data-section="' | append: section_id | append: '"]' %}
+
+    /* ---------- Gallery ---------- */
+    {{ root }} #GalleryViewer-{{ section_id }} {
+      display: block; position: relative; margin: 0 !important;
+      padding: 12px 12px 28px 80px !important; background: #f6f6f6;
+    }
+    {{ root }} #GalleryViewer-{{ section_id }} .slider__viewport { margin: 0 !important; padding: 0 !important; }
+    {{ root }} #Slider-Gallery-{{ section_id }} { margin: 0 !important; padding: 0 !important; gap: 0 !important; }
+    {{ root }} #Slider-Gallery-{{ section_id }} > li {
+      flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important;
+      margin: 0 !important; padding: 0 !important;
+    }
+    {{ root }} .slider-buttons,
+    {{ root }} .slider-scrollbar,
+    {{ root }} #GalleryThumbnails-{{ section_id }} { display: none !important; }
+
+    {{ root }} .mpl-thumbs {
+      display: flex; flex-direction: column; gap: 10px; position: absolute;
+      top: 0; bottom: 0; left: 0; width: 68px; padding: 12px 6px;
+      overflow-y: auto; scrollbar-width: none; border-right: 1px solid #e8e8e8;
+    }
+    {{ root }} .mpl-thumb {
+      flex: 0 0 56px; width: 56px; height: 56px; padding: 0; overflow: hidden;
+      border: 2px solid transparent; border-radius: 8px; background: #fff; opacity: .55;
+    }
+    {{ root }} .mpl-thumb.is-on { border-color: #c8192e; opacity: 1; }
+    {{ root }} .mpl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    {{ root }} .mpl-arrow {
+      display: flex; align-items: center; justify-content: center; position: absolute;
+      top: calc(50% - 25px); z-index: 3; width: 34px; height: 34px; padding: 0 0 3px;
+      border: 0; border-radius: 50%; background: #fff; color: #222; font-size: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    {{ root }} .mpl-prev { left: 74px; }
+    {{ root }} .mpl-next { right: 6px; }
+
+    {{ root }} .mpl-dots {
+      display: flex; justify-content: center; gap: 5px;
+      position: absolute; left: 68px; right: 0; bottom: 11px;
+    }
+    {{ root }} .mpl-dot { width: 6px; height: 6px; border-radius: 6px; background: #ccc; transition: width .2s; }
+    {{ root }} .mpl-dot.is-on { width: 18px; background: #c8192e; }
+
+    /* ---------- Product info ---------- */
+    {{ root }} #ProductInfo-{{ section_id }} {
+      display: grid !important; grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 12px; align-content: start;
+    }
+    {{ root }} #ProductInfo-{{ section_id }} > * { grid-column: 1 / -1; min-width: 0; }
+
+    {{ root }} #ProductInfo-{{ section_id }} > .product__title { grid-column: 1; align-self: start; }
+    {{ root }} #ProductInfo-{{ section_id }} > .price-block:not(.price-block-hidden) {
+      grid-column: 2; align-self: start; justify-self: end; text-align: right;
+    }
+    {{ root }} #ProductInfo-{{ section_id }} > .price-block .price__wrapper {
+      display: flex !important; flex-direction: column; align-items: flex-end; gap: 2px !important;
+    }
+    {{ root }} #ProductInfo-{{ section_id }} > .price-block .price__wrapper * { white-space: nowrap; }
+    {{ root }} #ProductInfo-{{ section_id }} > .price-block s,
+    {{ root }} #ProductInfo-{{ section_id }} > .price-block s *,
+    {{ root }} #ProductInfo-{{ section_id }} > .price-block .price--on-sale .regular-price {
+      text-decoration: line-through !important;
+    }
+
+    /* Optional yellow badge: add class="mpl-badge" to your shipping badge */
+    {{ root }} .mpl-badge {
+      display: inline-flex !important; align-items: center; gap: 6px; width: auto !important;
+      padding: 5px 13px !important; border: 1px solid #e3c52f !important; border-radius: 999px !important;
+      background: #fdf3a7 !important; color: #3a3000 !important; 
+    }
+    {{ root }} .mpl-badge * { color: inherit !important; }
+
+    {{ root }} .rating-container--main-product { display: none !important; }
+
+    /* ---------- Sticky bottom bar ---------- */
+    .sticky-cart-wrapper { display: none !important; }
+    body { padding-bottom: 76px; }
+    .mpl-bar {
+      display: flex; align-items: center; gap: 8px; position: fixed;
+      left: 0; right: 0; bottom: 0; z-index: 90; background: #fff;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid #e8e8e8; box-shadow: 0 -4px 14px rgba(0,0,0,.08);
+    }
+    .mpl-bar__info { flex: 1; min-width: 0; line-height: 1.3; }
+    .mpl-bar__price { display: block; font-size: 18px; font-weight: 700; color: #1a1a1a; }
+    .mpl-bar__meta { display: block; font-size: 11px; color: #777; }
+    .mpl-bar__meta s { text-decoration: line-through; }
+    .mpl-bar button {
+      height: 42px; padding: 0 14px; border: 1.5px solid #c8192e; border-radius: 10px;
+      font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .mpl-bar__add { background: #fff; color: #c8192e; }
+    .mpl-bar__buy { background: #c8192e; color: #fff; }
+    .mpl-bar button:disabled { opacity: .5; }
+  }
+</style>
+
+{% unless settings.disable_shopping_functionality %}
+  <div class="mpl-bar" id="mpl-bar-{{ section_id }}">
+    <div class="mpl-bar__info">
+      <span class="mpl-bar__price"></span>
+      <span class="mpl-bar__meta"><s></s><span></span></span>
+    </div>
+    <button type="button" class="mpl-bar__add">Add to Cart</button>
+    <button type="button" class="mpl-bar__buy">Buy Now &#9889;</button>
+  </div>
+{% endunless %}
+
+<script type="application/json" id="mpl-variants-{{ section_id }}">
+  {
+    {% for v in product.variants %}
+      "{{ v.id }}": {
+        "title": {% if product.has_only_default_variant %}""{% else %}{{ v.title | json }}{% endif %},
+        "price": {{ v.price | money | strip_html | json }},
+        "compare": {% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | strip_html | json }}{% else %}""{% endif %},
+        "available": {{ v.available | json }}
+      }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  }
+</script>
+
+<script>
+(function () {
+  var id = {{ section_id | json }};
+  var root = document.querySelector('.main-product[data-section="' + id + '"]');
+  if (!root) return;
+
+  /* ---------- Gallery: thumbnails, arrows, dots ---------- */
+  var viewer = document.getElementById('GalleryViewer-' + id);
+  var list = document.getElementById('Slider-Gallery-' + id);
+
+  if (viewer && list && !viewer.querySelector('.mpl-thumbs')) {
+    var make = function (tag, cls) {
+      var el = document.createElement(tag);
+      el.className = cls;
+      if (tag === 'button') el.type = 'button';
+      viewer.appendChild(el);
+      return el;
+    };
+    var thumbs = make('div', 'mpl-thumbs');
+    var prev = make('button', 'mpl-arrow mpl-prev');
+    var next = make('button', 'mpl-arrow mpl-next');
+    var dots = make('div', 'mpl-dots');
+    prev.innerHTML = '&#8249;';
+    next.innerHTML = '&#8250;';
+    prev.setAttribute('aria-label', 'Previous image');
+    next.setAttribute('aria-label', 'Next image');
+
+    var slides = [];
+    var current = 0;
+
+    var scroller = function () {
+      var options = [list, list.parentElement, viewer];
+      for (var i = 0; i < options.length; i++) {
+        if (options[i].scrollWidth > options[i].clientWidth + 5 &&
+            getComputedStyle(options[i]).overflowX !== 'visible') return options[i];
+      }
+      return list;
+    };
+
+    var mark = function (n) {
+      current = n;
+      Array.prototype.forEach.call(thumbs.children, function (t, i) { t.classList.toggle('is-on', i === n); });
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('is-on', i === n); });
+    };
+
+    var go = function (n) {
+      if (!slides.length) return;
+      n = (n + slides.length) % slides.length;
+      var box = scroller();
+      var offset = slides[n].getBoundingClientRect().left - box.getBoundingClientRect().left;
+      box.scrollBy({ left: offset, behavior: 'smooth' });
+      mark(n);
+    };
+
+    var build = function () {
+      slides = Array.prototype.filter.call(list.children, function (li) {
+        return getComputedStyle(li).display !== 'none';
+      });
+      thumbs.innerHTML = '';
+      dots.innerHTML = '';
+      slides.forEach(function (li, i) {
+        var source = Array.prototype.find.call(li.querySelectorAll('img'), function (img) {
+          return !img.closest('.lazy-image__preloader');
+        });
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'mpl-thumb';
+        button.setAttribute('aria-label', 'Show image ' + (i + 1));
+        if (source) {
+          var image = document.createElement('img');
+          image.src = source.getAttribute('src');
+          image.alt = '';
+          button.appendChild(image);
+        }
+        button.addEventListener('click', function () { go(i); });
+        thumbs.appendChild(button);
+        var dot = document.createElement('span');
+        dot.className = 'mpl-dot';
+        dots.appendChild(dot);
+      });
+      prev.hidden = next.hidden = slides.length < 2;
+      mark(Math.min(current, Math.max(slides.length - 1, 0)));
+    };
+
+    prev.addEventListener('click', function () { go(current - 1); });
+    next.addEventListener('click', function () { go(current + 1); });
+
+    var timer;
+    viewer.addEventListener('scroll', function (event) {
+      if (thumbs.contains(event.target)) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var left = scroller().getBoundingClientRect().left;
+        var best = 0;
+        slides.forEach(function (li, i) {
+          if (Math.abs(li.getBoundingClientRect().left - left) <
+              Math.abs(slides[best].getBoundingClientRect().left - left)) best = i;
+        });
+        mark(best);
+      }, 80);
+    }, true);
+
+    var rebuild;
+    new MutationObserver(function () {
+      clearTimeout(rebuild);
+      rebuild = setTimeout(build, 150);
+    }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+    build();
+  }
+
+  /* ---------- Sticky bar ---------- */
+  var variants = JSON.parse(document.getElementById('mpl-variants-' + id).textContent);
+  var bar = document.getElementById('mpl-bar-' + id);
+  var formId = 'product-form-' + id;
+
+  var selectedId = function () {
+    var form = document.getElementById(formId);
+    var input = form && form.querySelector('[name="id"]');
+    return input ? input.value : '{{ product.selected_or_first_available_variant.id }}';
+  };
+
+  var refresh = function () {
+    var v = variants[selectedId()];
+    if (!v) return;
+    if (!bar) return;
+    bar.querySelector('.mpl-bar__price').textContent = v.price;
+    bar.querySelector('.mpl-bar__meta s').textContent = v.compare;
+    bar.querySelector('.mpl-bar__meta span').textContent =
+      (v.compare && v.title ? ' · ' : '') + v.title;
+    var add = bar.querySelector('.mpl-bar__add');
+    var buy = bar.querySelector('.mpl-bar__buy');
+    add.disabled = buy.disabled = !v.available;
+    add.textContent = v.available ? 'Add to Cart' : 'Sold out';
+  };
+
+  ['change', 'click'].forEach(function (type) {
+    root.addEventListener(type, function () {
+      setTimeout(refresh, 100);
+      setTimeout(refresh, 800);
+    });
+  });
+  refresh();
+
+  if (!bar) return;
+
+  /* Bar uses the same fonts as the theme elements on the page */
+  var matchFont = function (target, selector) {
+    var source = root.querySelector(selector);
+    if (!source) return;
+    bar.querySelectorAll(target).forEach(function (el) {
+      el.style.fontFamily = getComputedStyle(source).fontFamily;
+    });
+  };
+  var matchFonts = function () {
+    matchFont('.mpl-bar__info span', '.price-block .regular-price');
+    matchFont('button', '.product-form__submit');
+  };
+  matchFonts();
+  window.addEventListener('load', matchFonts);
+
+  bar.querySelector('.mpl-bar__add').addEventListener('click', function () {
+    var form = document.getElementById(formId);
+    var submit = form && form.querySelector('[type="submit"][name="add"]');
+    if (submit) submit.click();
+  });
+
+  bar.querySelector('.mpl-bar__buy').addEventListener('click', function () {
+    var button = this;
+    var form = document.getElementById(formId);
+    if (!form || !form.reportValidity()) return;
+    var data = new FormData(form);
+    data.set('id', selectedId());
+    button.disabled = true;
+    fetch({{ routes.cart_add_url | append: '.js' | json }}, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: data
+    })
+      .then(function (response) {
+        return response.json().then(function (body) {
+          if (!response.ok) throw new Error(body.description || body.message);
+          window.location.href = '/checkout';
+        });
+      })
+      .catch(function (error) {
+        button.disabled = false;
+        alert(error.message || 'Could not add this item. Please try again.');
+      });
+  });
+})();
+</script>

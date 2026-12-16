@@ -1,0 +1,36 @@
+{%- liquid
+  assign viewport_min = 375.0
+  assign viewport_max = 1920.0
+  assign viewport_range = viewport_max | minus: viewport_min
+
+  assign min_f = min_value | times: 1.0
+  assign max_f = max_value | times: 1.0
+  assign diff = max_f | minus: min_f
+
+  assign slope = diff | divided_by: viewport_range
+  assign offset = slope | times: viewport_min
+  assign intercept = min_f | minus: offset
+
+  assign lower_limit = min_f | at_most: max_f
+  assign upper_limit = min_f | at_least: max_f
+-%}
+
+{%- if fluid_mode == 'number' -%}
+  clamp(
+    {{ lower_limit | round: 4 }},
+    calc({{ intercept | round: 6 }} + (100vw / 1px) * {{ slope | round: 6 }}),
+    {{ upper_limit | round: 4 }}
+  )
+{%- else -%}
+  {%- liquid
+    assign intercept_rem = intercept | divided_by: 16.0 | round: 6
+    assign slope_vw = slope | times: 100.0 | round: 6
+    assign lower_rem = lower_limit | divided_by: 16.0 | round: 4
+    assign upper_rem = upper_limit | divided_by: 16.0 | round: 4
+  -%}
+  clamp(
+    {{ lower_rem }}rem,
+    calc({{ intercept_rem }}rem + {{ slope_vw }}vw),
+    {{ upper_rem }}rem
+  )
+{%- endif -%}

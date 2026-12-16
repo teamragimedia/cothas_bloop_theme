@@ -1,0 +1,148 @@
+{% style %}
+  .image-container--{{ block.id }} {
+    --image-vertical-alignment: {{ image_settings.image_vertical_alignment }};
+    --image-horizontal-alignment: {{ image_settings.image_horizontal_alignment }};
+    {% if image_width %}
+      --block-image-width: {{ image_width }}px;
+    {% endif %}
+  }
+{% endstyle %}
+
+{% liquid
+  assign section_index = section_index | default: section.index | default: 99
+  
+  assign fetch_priority = 'auto'
+  if section_index == 1 
+    assign fetch_priority = 'high'
+  endif
+
+  assign loading_attr = 'lazy'
+  if settings.images_loading == 'disable' and section_index <= 2 
+    assign loading_attr = 'eager'
+  endif
+  if image_settings.context_image_radius == 'default'
+    assign _ctxo = settings.images_and_sections_radius
+  else
+    assign _ctxo = image_settings.context_image_radius
+  endif
+
+  unless image_width
+    assign image_grid_columns = section.settings.grid_columns | default: 1 | plus: 0
+    assign image_section_width_expr = '100vw'
+    assign image_in_menu_drawer = false
+    assign image_menu_drawer_width_expr = ''
+
+    if section.id contains 'menu-drawer'
+      unless section.id contains 'mega-menu-drawer'
+        assign image_in_menu_drawer = true
+        assign menu_drawer_horizontal_padding = section.settings.left_and_right_paddings | default: 24 | times: 2
+        assign image_menu_drawer_width_expr = 'min(100vw, 1440px) - ' | append: menu_drawer_horizontal_padding | append: 'px'
+      endunless
+    endif
+
+    assign image_block_num = 1
+    assign image_block_den = 1
+    assign image_mobile_num = 1
+    assign image_mobile_den = 1
+
+    if image_settings.block_width == 'short'
+      if image_grid_columns == 1
+        assign image_block_num = 1
+        assign image_block_den = 3
+        assign image_mobile_num = 1
+        assign image_mobile_den = 1
+      elsif image_grid_columns == 2
+        assign image_block_num = 1
+        assign image_block_den = 2
+      else
+        assign image_block_num = 1
+        assign image_block_den = 3
+      endif
+    elsif image_settings.block_width == 'medium'
+      if image_grid_columns == 1
+        assign image_block_num = 2
+        assign image_block_den = 3
+        assign image_mobile_num = 1
+        assign image_mobile_den = 1
+      elsif image_grid_columns == 2
+        assign image_block_num = 1
+        assign image_block_den = 1
+      else
+        assign image_block_num = 2
+        assign image_block_den = 3
+      endif
+    endif
+
+    assign image_sizes_default_slot = 'calc((' | append: image_section_width_expr | append: ') * ' | append: image_block_num | append: ' / ' | append: image_block_den | append: ')'
+
+    if image_in_menu_drawer
+      assign image_sizes_desktop_slot = 'calc((' | append: image_menu_drawer_width_expr | append: ') * ' | append: image_block_num | append: ' / ' | append: image_block_den | append: ')'
+      assign image_sizes_slot = '(min-width: 921px) ' | append: image_sizes_desktop_slot | append: ', ' | append: image_sizes_default_slot
+      if image_mobile_num != image_block_num or image_mobile_den != image_block_den
+        assign image_sizes_tablet_slot = 'calc((100vw) * ' | append: image_block_num | append: ' / ' | append: image_block_den | append: ')'
+        assign image_sizes_mobile_slot = 'calc((100vw) * ' | append: image_mobile_num | append: ' / ' | append: image_mobile_den | append: ')'
+        assign image_sizes_slot = '(min-width: 921px) ' | append: image_sizes_desktop_slot | append: ', (min-width: 769px) ' | append: image_sizes_tablet_slot | append: ', ' | append: image_sizes_mobile_slot
+      endif
+    elsif image_mobile_num != image_block_num or image_mobile_den != image_block_den
+      assign image_sizes_mobile_slot = 'calc((100vw) * ' | append: image_mobile_num | append: ' / ' | append: image_mobile_den | append: ')'
+      assign image_sizes_slot = '(min-width: 769px) ' | append: image_sizes_default_slot | append: ', ' | append: image_sizes_mobile_slot
+    else
+      assign image_sizes_slot = image_sizes_default_slot
+    endif
+  endunless
+%}
+
+<div class="image-container {% if section_navigation_block %} section-navigation-block{% if settings.enable_drawer_animations %} stagger__item{% endif %}{% endif %} {% if content_wrapper_block %}{% unless forloop_first %}content-wrapper--block{% endunless %}{% endif %} {% if image_width %} image-container--width{% endif %} image-container--{{ block.id }} image-container--{{ section.settings.grid_columns }} image-container--{{ image_settings.block_width }}" style="--image-alignment: {{ image_settings.image_alignment }}; --focal-point: {{ image_settings.image.presentation.focal_point }}; --item-index: {{ animated_drawer_item_index | default: for_loop.index }}" data-block-index="{{ for_loop.index0 }}" {{ block_item.shopify_attributes }}>
+  {% if image_settings.block_image_link != blank %}
+  <a href="{{ image_settings.block_image_link }}" {% if image_settings.settings.image_target_blank %}target="_blank"{% endif %} class="image lazy-image-container ratio-{{ image_settings.image_ratio }}" style="--context-image-radius: {%- render 'radius-xxl-then-var', v: _ctxo -%};" {% if settings.disable_right_click %}oncontextmenu="return false"{% endif %}>
+  {% else %}<div class="image lazy-image-container ratio-{{ image_settings.image_ratio }}" style="--context-image-radius: {%- render 'radius-xxl-then-var', v: _ctxo -%};" {% if settings.disable_right_click %}oncontextmenu="return false"{% endif %}>{% endif %}
+    {% if image_settings.image %}
+    {% if settings.images_loading != 'disable' %}
+      <figure class="lazy-image lazy-image--{{ settings.images_loading }}" style="--desktop-asp-rat: {{ image_settings.image.aspect_ratio }}">
+    {% endif %}
+      <img srcset="{%- if image_settings.image.width >= 165 -%}{{ image_settings.image | image_url: width: 165 }} 165w,{%- endif -%}
+        {%- if image_settings.image.width >= 375 -%}{{ image_settings.image | image_url: width: 375 }} 375w,{%- endif -%}
+        {%- if image_settings.image.width >= 550 -%}{{ image_settings.image | image_url: width: 550 }} 550w,{%- endif -%}
+        {%- if image_settings.image.width >= 750 -%}{{ image_settings.image | image_url: width: 750 }} 750w,{%- endif -%}
+        {%- if image_settings.image.width >= 1100 -%}{{ image_settings.image | image_url: width: 1100 }} 1100w,{%- endif -%}
+        {%- if image_settings.image.width >= 1500 -%}{{ image_settings.image | image_url: width: 1500 }} 1500w,{%- endif -%}
+        {%- if image_settings.image.width >= 1700 -%}{{ image_settings.image | image_url: width: 1700 }} 1700w,{%- endif -%}
+        {%- if image_settings.image.width >= 2000 -%}{{ image_settings.image | image_url: width: 2000 }} 2000w,{%- endif -%}
+        {{ image_settings.image | image_url }} {{ image_settings.image.width }}w" 
+        src="{{ image_settings.image | image_url: height: image_settings.image.width }}"
+        loading="{{ loading_attr }}"
+        fetchpriority="{{ fetch_priority }}"
+        {% if settings.images_loading != 'disable' %}
+          onload="this.parentNode.classList.add('lazyloaded');"
+        {% endif %}
+        draggable="false"
+        {% if image_width %}
+          sizes="(max-width: {{ image_width }}px) 100vw, {{ image_width }}px"
+        {% else %}
+          sizes="{{ image_sizes_slot }}"
+        {% endif %}
+        width="{{ image_settings.image.width }}" 
+        height="{{ image_settings.image.height }}" 
+        alt="{{ image_settings.image.alt | default: shop.name | escape }}" 
+        class="image__item"
+        style="object-position: {{ image_settings.image.presentation.focal_point }}"/>
+      {% if settings.images_loading != 'disable' %}
+        {% if settings.images_loading != 'fade_scale' %}
+        <div class="lazy-image__preloader lazy-image__preloader--full lazy-image__preloader-{{ settings.images_loading }}" aria-hidden="true">
+          <img 
+          alt="{{ image_settings.image.alt | escape }}" 
+          src="{{ image_settings.image | image_url: width: 10 }}"
+          draggable="false"
+          width="10" 
+          height="10">
+        </div>
+        {% endif %}
+    </figure>
+    {% endif %}
+    {% else %}
+      {{ 'collection-3' | placeholder_svg_tag: 'placeholder-svg' }}
+    {% endif %}
+  {% if image_settings.block_image_link != blank %}
+  </a>
+  {% else %}</div>{% endif %}
+</div>
