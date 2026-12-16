@@ -1,1 +1,0 @@
-Cothas Shopify Theme Migration
