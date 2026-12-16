@@ -1,0 +1,910 @@
+{% doc %}
+  Cothas Coffee - Hotel Equipment Enquiry
+  Left: Shopify Forms app block
+  Right: Editable benefits and icons, with the image as the full section background
+  Image fit (Cover / Fit / Fill) and position are customizable for desktop and mobile
+  Responsive desktop and mobile layout
+{% enddoc %}
+
+{% assign section_id = section.id %}
+
+{% style %}
+  {{ section.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ section.settings.body_font | font_face: font_display: 'swap' }}
+
+  #Cothas-Enquiry-{{ section_id }} {
+    display: block;
+    width: 100%;
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    padding: {{ section.settings.padding_top }}px {{ section.settings.side_padding }}px {{ section.settings.padding_bottom }}px;
+    background-color: {{ section.settings.background }};
+    {% if section.settings.side_image != blank %}
+      {% case section.settings.image_fit %}
+        {% when 'contain' %}{% assign bg_size = 'contain' %}
+        {% when 'fill' %}{% assign bg_size = '100% 100%' %}
+        {% else %}{% assign bg_size = 'cover' %}
+      {% endcase %}
+      background-image: url('{{ section.settings.side_image | image_url: width: 2400 }}');
+      background-size: {{ bg_size }};
+      background-position: {{ section.settings.image_position }};
+      background-repeat: no-repeat;
+    {% endif %}
+    color: {{ section.settings.text_color }};
+    border-radius: {{ section.settings.section_radius }}px;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} *,
+  #Cothas-Enquiry-{{ section_id }} *::before,
+  #Cothas-Enquiry-{{ section_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* MAIN LAYOUT */
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__grid {
+    display: grid;
+    grid-template-columns: minmax(0, {{ section.settings.form_column_width }}fr) minmax(0, {{ 100 | minus: section.settings.form_column_width }}fr);
+    gap: {{ section.settings.column_gap }}px;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  /* LEFT FORM CARD */
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__form {
+    min-width: 0;
+    width: 100%;
+    padding: {{ section.settings.form_padding }}px;
+    background: {{ section.settings.form_background }};
+    border: 1px solid {{ section.settings.border_color }};
+    border-radius: {{ section.settings.card_radius }}px;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__form-title {
+    margin: 0 0 10px;
+    color: {{ section.settings.heading_color }};
+    font-family: {{ section.settings.heading_font.family }}, {{ section.settings.heading_font.fallback_families }};
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: {{ section.settings.heading_font.weight }};
+    line-height: 1.2;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__form-intro {
+    margin: 0 0 24px;
+    color: {{ section.settings.text_color }};
+    font-family: {{ section.settings.body_font.family }}, {{ section.settings.body_font.fallback_families }};
+    font-size: {{ section.settings.body_size }}px;
+    line-height: 1.6;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__form-intro p {
+    margin: 0;
+  }
+
+  /* SHOPIFY FORMS APP BLOCK */
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__app {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__app > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__app iframe {
+    max-width: 100%;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__empty {
+    padding: 24px;
+    border: 1px dashed {{ section.settings.border_color }};
+    border-radius: 8px;
+    color: {{ section.settings.text_color }};
+    text-align: center;
+    font-size: 14px;
+  }
+
+  /* RIGHT COLUMN */
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    width: 100%;
+    padding: {{ section.settings.aside_padding }}px 0 {{ section.settings.aside_padding }}px {{ section.settings.aside_padding }}px;
+    border-left: 1px solid {{ section.settings.border_color }};
+  }
+
+  /* BENEFITS */
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__points {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: {{ section.settings.point_gap }}px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    gap: {{ section.settings.icon_text_gap }}px;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__icon-wrap {
+    display: flex;
+    flex: 0 0 {{ section.settings.icon_size }}px;
+    width: {{ section.settings.icon_size }}px;
+    height: {{ section.settings.icon_size }}px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point-content {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point-title {
+    margin: 0 0 6px;
+    color: {{ section.settings.heading_color }};
+    font-family: {{ section.settings.heading_font.family }}, {{ section.settings.heading_font.fallback_families }};
+    font-size: {{ section.settings.point_title_size }}px;
+    font-weight: {{ section.settings.heading_font.weight }};
+    line-height: 1.35;
+    overflow-wrap: break-word;
+    word-break: normal;
+    white-space: normal;
+    hyphens: none;
+  }
+
+  #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point-text {
+    margin: 0;
+    color: {{ section.settings.text_color }};
+    font-family: {{ section.settings.body_font.family }}, {{ section.settings.body_font.fallback_families }};
+    font-size: {{ section.settings.point_text_size }}px;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+    word-break: normal;
+    white-space: normal;
+    hyphens: none;
+  }
+
+  /* TABLET */
+
+  @media screen and (max-width: 990px) and (min-width: 750px) {
+    #Cothas-Enquiry-{{ section_id }} {
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__grid {
+      grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+      gap: 24px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__form {
+      padding: 24px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__aside {
+      padding-left: 22px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point-title {
+      font-size: 17px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point-text {
+      font-size: 13px;
+    }
+  }
+
+  /* MOBILE */
+
+  @media screen and (max-width: 749px) {
+    #Cothas-Enquiry-{{ section_id }} {
+      padding:
+        {{ section.settings.mobile_padding_top }}px
+        {{ section.settings.mobile_side_padding }}px
+        {{ section.settings.mobile_padding_bottom }}px;
+      {% if section.settings.side_image != blank %}
+        {% case section.settings.mobile_image_fit %}
+          {% when 'contain' %}{% assign m_bg_size = 'contain' %}
+          {% when 'fill' %}{% assign m_bg_size = '100% 100%' %}
+          {% else %}{% assign m_bg_size = 'cover' %}
+        {% endcase %}
+        background-size: {{ m_bg_size }};
+        background-position: {{ section.settings.mobile_image_position }};
+      {% endif %}
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: {{ section.settings.mobile_column_gap }}px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__form {
+      width: 100%;
+      padding: {{ section.settings.mobile_form_padding }}px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__form-title {
+      font-size: {{ section.settings.mobile_heading_size }}px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__form-intro {
+      font-size: {{ section.settings.mobile_body_size }}px;
+      margin-bottom: 20px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__aside {
+      width: 100%;
+      padding: {{ section.settings.mobile_aside_padding }}px 0 0;
+      border-left: 0;
+      border-top: 1px solid {{ section.settings.border_color }};
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__points {
+      gap: {{ section.settings.mobile_point_gap }}px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point {
+      gap: {{ section.settings.mobile_icon_text_gap }}px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__icon-wrap {
+      flex-basis: {{ section.settings.mobile_icon_size }}px;
+      width: {{ section.settings.mobile_icon_size }}px;
+      height: {{ section.settings.mobile_icon_size }}px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point-title {
+      font-size: {{ section.settings.mobile_point_title_size }}px;
+    }
+
+    #Cothas-Enquiry-{{ section_id }} .cothas-enquiry__point-text {
+      font-size: {{ section.settings.mobile_point_text_size }}px;
+    }
+  }
+{% endstyle %}
+
+<section id="Cothas-Enquiry-{{ section_id }}">
+  <div class="cothas-enquiry__grid">
+
+    <!-- LEFT: FORM -->
+
+    <div class="cothas-enquiry__form">
+
+      {% if section.settings.form_heading != blank %}
+        <h2 class="cothas-enquiry__form-title">
+          {{ section.settings.form_heading | escape }}
+        </h2>
+      {% endif %}
+
+      {% if section.settings.form_intro != blank %}
+        <div class="cothas-enquiry__form-intro">
+          {{ section.settings.form_intro }}
+        </div>
+      {% endif %}
+
+      <div class="cothas-enquiry__app">
+
+        {% assign app_block_found = false %}
+
+        {% for block in section.blocks %}
+          {% if block.type == '@app' %}
+            {% assign app_block_found = true %}
+            {% render block %}
+          {% endif %}
+        {% endfor %}
+
+        {% unless app_block_found %}
+          {% if request.design_mode %}
+            <div class="cothas-enquiry__empty">
+              <strong>Add your Shopify Forms app block here.</strong>
+              <p>Click this section, select Add block → Apps → Forms, and choose your existing form (1310637).</p>
+            </div>
+          {% endif %}
+        {% endunless %}
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT: BENEFITS -->
+
+    <aside class="cothas-enquiry__aside">
+
+      <ul class="cothas-enquiry__points">
+
+        {% for i in (1..3) %}
+
+          {% liquid
+            assign icon_key = 'point_' | append: i | append: '_icon'
+            assign title_key = 'point_' | append: i | append: '_title'
+            assign text_key = 'point_' | append: i | append: '_text'
+
+            assign point_icon = section.settings[icon_key]
+            assign point_title = section.settings[title_key]
+            assign point_text = section.settings[text_key]
+          %}
+
+          {% if point_title != blank or point_text != blank or point_icon != blank %}
+            <li class="cothas-enquiry__point">
+
+              {% if point_icon != blank %}
+                <div class="cothas-enquiry__icon-wrap">
+                  {{
+                    point_icon
+                    | image_url: width: 120
+                    | image_tag:
+                      class: 'cothas-enquiry__icon',
+                      loading: 'lazy',
+                      alt: ''
+                  }}
+                </div>
+              {% endif %}
+
+              <div class="cothas-enquiry__point-content">
+
+                {% if point_title != blank %}
+                  <h3 class="cothas-enquiry__point-title">
+                    {{ point_title | escape }}
+                  </h3>
+                {% endif %}
+
+                {% if point_text != blank %}
+                  <p class="cothas-enquiry__point-text">
+                    {{ point_text | escape }}
+                  </p>
+                {% endif %}
+
+              </div>
+            </li>
+          {% endif %}
+
+        {% endfor %}
+
+      </ul>
+
+    </aside>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Cothas enquiry layout",
+  "max_blocks": 1,
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Form content"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Form heading",
+      "default": "Get an event quote"
+    },
+    {
+      "type": "richtext",
+      "id": "form_intro",
+      "label": "Form description",
+      "default": "<p>Tell us about your property and what you need. Our team will get back to you with the right setup and a quote.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Right column - benefit 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "point_1_icon",
+      "label": "First icon"
+    },
+    {
+      "type": "text",
+      "id": "point_1_title",
+      "label": "First heading",
+      "default": "Commercial-grade equipment"
+    },
+    {
+      "type": "textarea",
+      "id": "point_1_text",
+      "label": "First description",
+      "default": "Professional coffee equipment designed for consistent performance."
+    },
+    {
+      "type": "header",
+      "content": "Right column - benefit 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "point_2_icon",
+      "label": "Second icon"
+    },
+    {
+      "type": "text",
+      "id": "point_2_title",
+      "label": "Second heading",
+      "default": "Setups for every property size"
+    },
+    {
+      "type": "textarea",
+      "id": "point_2_text",
+      "label": "Second description",
+      "default": "Solutions tailored to your property's daily coffee requirements."
+    },
+    {
+      "type": "header",
+      "content": "Right column - benefit 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "point_3_icon",
+      "label": "Third icon"
+    },
+    {
+      "type": "text",
+      "id": "point_3_title",
+      "label": "Third heading",
+      "default": "Expert guidance & ongoing support"
+    },
+    {
+      "type": "textarea",
+      "id": "point_3_text",
+      "label": "Third description",
+      "default": "Get guidance in selecting the right coffee equipment."
+    },
+    {
+      "type": "header",
+      "content": "Background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "side_image",
+      "label": "Section background image"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Desktop image fit",
+      "options": [
+        { "value": "cover", "label": "Cover (fills the section, crops edges)" },
+        { "value": "contain", "label": "Fit (shows the full image, may leave gaps)" },
+        { "value": "fill", "label": "Fill (stretches to the section)" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop image position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "header",
+      "content": "Desktop layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum section width",
+      "min": 900,
+      "max": 3500,
+      "step": 50,
+      "unit": "px",
+      "default": 1500
+    },
+    {
+      "type": "range",
+      "id": "form_column_width",
+      "label": "Form column width",
+      "min": 55,
+      "max": 75,
+      "step": 5,
+      "unit": "%",
+      "default": 65
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top padding",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "side_padding",
+      "label": "Desktop side padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "form_padding",
+      "label": "Form card padding",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "aside_padding",
+      "label": "Right column padding",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "point_gap",
+      "label": "Benefit spacing",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "icon_text_gap",
+      "label": "Icon and text gap",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "section_radius",
+      "label": "Section corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Form card corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 20,
+      "max": 52,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Desktop intro size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "point_title_size",
+      "label": "Benefit heading size",
+      "min": 14,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "point_text_size",
+      "label": "Benefit description size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Section background",
+      "default": "#FAF7F1"
+    },
+    {
+      "type": "color",
+      "id": "form_background",
+      "label": "Form card background",
+      "default": "#FFFCF5"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#542D1B"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#66574D"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border and divider color",
+      "default": "#E8D6C1"
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Desktop icon size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_fit",
+      "label": "Mobile image fit",
+      "options": [
+        { "value": "cover", "label": "Cover (fills the section, crops edges)" },
+        { "value": "contain", "label": "Fit (shows the full image, may leave gaps)" },
+        { "value": "fill", "label": "Fill (stretches to the section)" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_position",
+      "label": "Mobile image position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top padding",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_side_padding",
+      "label": "Mobile side padding",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_column_gap",
+      "label": "Mobile form and benefits gap",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "mobile_form_padding",
+      "label": "Mobile form padding",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_aside_padding",
+      "label": "Mobile benefits top padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "mobile_point_gap",
+      "label": "Mobile benefit spacing",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_icon_size",
+      "label": "Mobile icon size",
+      "min": 16,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_icon_text_gap",
+      "label": "Mobile icon and text gap",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile form heading size",
+      "min": 18,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_size",
+      "label": "Mobile intro size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "mobile_point_title_size",
+      "label": "Mobile benefit heading size",
+      "min": 14,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "mobile_point_text_size",
+      "label": "Mobile benefit description size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cothas enquiry layout"
+    }
+  ]
+}
+{% endschema %}

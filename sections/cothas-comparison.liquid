@@ -1,0 +1,719 @@
+{% comment %}
+  Cothas Supplier Comparison
+  --------------------------------------------------------------
+  Install: Online Store > Themes > Edit code > Sections > Add a new section
+  Name it "cothas-comparison", paste this whole file, save.
+  Then in the theme editor: Add section > "Supplier comparison".
+
+  Everything (text, rows, icons, colours, fonts, spacing, animation,
+  decorative images) is editable from the theme editor.
+{% endcomment %}
+
+{%- liquid
+  assign s = section.settings
+  assign span = section.blocks.size | plus: 1
+  assign body_bold = s.body_font | font_modify: 'weight', 'bold'
+  assign heading_lines = s.heading | escape | newline_to_br | split: '<br />'
+
+  case s.animation_style
+    when 'fade'
+      assign l_x = '0px'
+      assign l_y = '0px'
+      assign t_x = '0px'
+      assign t_y = '0px'
+      assign p_x = '0px'
+      assign p_y = '0px'
+      assign rise = '0px'
+    when 'slide'
+      assign l_x = '-44px'
+      assign l_y = '0px'
+      assign t_x = '0px'
+      assign t_y = '22px'
+      assign p_x = '44px'
+      assign p_y = '0px'
+      assign rise = '24px'
+    else
+      assign l_x = '0px'
+      assign l_y = '28px'
+      assign t_x = '0px'
+      assign t_y = '28px'
+      assign p_x = '0px'
+      assign p_y = '28px'
+      assign rise = '28px'
+  endcase
+
+  case s.animation_easing
+    when 'spring'
+      assign ease = 'cubic-bezier(.34, 1.4, .64, 1)'
+    when 'expo'
+      assign ease = 'cubic-bezier(.16, 1, .3, 1)'
+    else
+      assign ease = 'cubic-bezier(.22, .61, .36, 1)'
+  endcase
+-%}
+
+{%- style -%}
+  {{ s.heading_font | font_face: font_display: 'swap' }}
+  {{ s.body_font | font_face: font_display: 'swap' }}
+  {{ body_bold | font_face: font_display: 'swap' }}
+
+  #ct-{{ section.id }} {
+    --ct-bg1: {{ s.bg_from }};
+    --ct-bg2: {{ s.bg_to }};
+    --ct-eyebrow: {{ s.eyebrow_color }};
+    --ct-heading: {{ s.heading_color }};
+    --ct-accent: {{ s.accent }};
+
+    --ct-label-bg1: {{ s.label_bg_from }};
+    --ct-label-bg2: {{ s.label_bg_to }};
+    --ct-label-text: {{ s.label_text }};
+    --ct-label-icon: {{ s.label_icon }};
+    --ct-divider: {{ s.accent | color_modify: 'alpha', 0.4 }};
+
+    --ct-typ-bg: {{ s.typical_bg }};
+    --ct-typ-text: {{ s.typical_text }};
+    --ct-typ-line: {{ s.typical_text | color_modify: 'alpha', 0.12 }};
+    --ct-typ-head-bg: {{ s.typical_head_bg }};
+    --ct-typ-head-text: {{ s.typical_head_text }};
+
+    --ct-par-bg1: {{ s.partner_bg_from }};
+    --ct-par-bg2: {{ s.partner_bg_to }};
+    --ct-par-text: {{ s.partner_text }};
+    --ct-par-line: {{ s.partner_text | color_modify: 'alpha', 0.12 }};
+    --ct-par-head1: {{ s.partner_head_from }};
+    --ct-par-head2: {{ s.partner_head_to }};
+    --ct-par-head-text: {{ s.partner_head_text }};
+    --ct-frame: {{ s.frame_border }};
+    --ct-check1: {{ s.check_from }};
+    --ct-check2: {{ s.check_to }};
+    --ct-check-fg: {{ s.check_color }};
+
+    --ct-h-font: {{ s.heading_font.family }}, {{ s.heading_font.fallback_families }};
+    --ct-h-weight: {{ s.heading_font.weight }};
+    --ct-b-font: {{ s.body_font.family }}, {{ s.body_font.fallback_families }};
+    --ct-b-bold: {{ body_bold.weight }};
+    --ct-h-size: {{ s.heading_size }}px;
+    --ct-h-size-m: {{ s.heading_size_mobile }}px;
+    --ct-body-size: {{ s.body_size }}px;
+    --ct-label-size: {{ s.label_size }}px;
+    --ct-head-size: {{ s.head_size }}px;
+
+    --ct-max: {{ s.max_width }}px;
+    --ct-pt: {{ s.padding_top }}px;
+    --ct-pb: {{ s.padding_bottom }}px;
+    --ct-side: {{ s.side_padding }}px;
+    --ct-label-w: {{ s.label_width }}%;
+    --ct-row-h: {{ s.row_height }}px;
+    --ct-head-h: {{ s.head_height }}px;
+    --ct-r: {{ s.radius }}px;
+    --ct-ext: {{ s.frame_extend }}px;
+    --ct-table-gap: {{ s.table_gap }}px;
+
+    --ct-leaf-w: {{ s.leaf_width }}%;
+    --ct-leaf-x: {{ s.leaf_x }}%;
+    --ct-leaf-y: {{ s.leaf_y }}%;
+    --ct-land-w: {{ s.land_width }}%;
+    --ct-land-x: {{ s.land_x }}%;
+    --ct-land-y: {{ s.land_y }}%;
+    --ct-land-o: {{ s.land_opacity | divided_by: 100.0 }};
+    --ct-beans-w: {{ s.beans_width }}%;
+    --ct-beans-x: {{ s.beans_x }}%;
+    --ct-beans-y: {{ s.beans_y }}%;
+    --ct-dm: {{ s.decor_mobile_scale | divided_by: 100.0 }};
+
+    --ct-dur: {{ s.anim_duration }}ms;
+    --ct-stagger: {{ s.anim_stagger }}ms;
+    --ct-ease: {{ ease }};
+    --ct-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --ct-base: .5s;
+    --ct-lx: {{ l_x }}; --ct-ly: {{ l_y }};
+    --ct-tx: {{ t_x }}; --ct-ty: {{ t_y }};
+    --ct-px: {{ p_x }}; --ct-py: {{ p_y }};
+    --ct-ry: {{ rise }};
+  }
+{%- endstyle -%}
+
+<section
+  id="ct-{{ section.id }}"
+  class="cothas-cmp"
+  data-anim="{{ s.enable_animation }}"
+  data-replay="{{ s.replay }}"
+  data-parallax="{{ s.decor_parallax }}"
+  data-float="{{ s.decor_float }}"
+  data-glow="{{ s.frame_glow }}"
+  data-hover="{{ s.hover_effects }}"
+  data-mobile-decor="{{ s.decor_mobile }}"
+>
+  {%- if s.land_image != blank -%}
+    <div class="ct-decor ct-decor--land" data-speed="0.04" aria-hidden="true">
+      <div class="ct-r" style="--fx:0px;--fy:0px;--d:.35s">
+        <img
+          src="{{ s.land_image | image_url: width: 1400 }}"
+          srcset="{{ s.land_image | image_url: width: 700 }} 700w, {{ s.land_image | image_url: width: 1400 }} 1400w"
+          sizes="(min-width: 750px) 45vw, 70vw"
+          width="{{ s.land_image.width }}" height="{{ s.land_image.height }}"
+          alt="" loading="lazy"
+        >
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if s.leaf_image != blank -%}
+    <div class="ct-decor ct-decor--leaf" data-speed="0.07" aria-hidden="true">
+      <div class="ct-r" style="--fx:60px;--fy:-40px;--d:.2s">
+        <img
+          src="{{ s.leaf_image | image_url: width: 1000 }}"
+          srcset="{{ s.leaf_image | image_url: width: 500 }} 500w, {{ s.leaf_image | image_url: width: 1000 }} 1000w"
+          sizes="(min-width: 750px) 28vw, 40vw"
+          width="{{ s.leaf_image.width }}" height="{{ s.leaf_image.height }}"
+          alt="" loading="lazy"
+        >
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if s.beans_image != blank -%}
+    <div class="ct-decor ct-decor--beans" data-speed="-0.05" aria-hidden="true">
+      <div class="ct-r" style="--fx:-50px;--fy:40px;--d:.4s">
+        <img
+          src="{{ s.beans_image | image_url: width: 800 }}"
+          srcset="{{ s.beans_image | image_url: width: 400 }} 400w, {{ s.beans_image | image_url: width: 800 }} 800w"
+          sizes="(min-width: 750px) 20vw, 30vw"
+          width="{{ s.beans_image.width }}" height="{{ s.beans_image.height }}"
+          alt="" loading="lazy"
+        >
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="ct-inner">
+    {%- if s.eyebrow != blank -%}
+      <p class="ct-eyebrow ct-r" style="--fx:-24px;--fy:0px;--d:0s">
+        <span>{{ s.eyebrow | escape }}</span>
+        {%- if s.show_eyebrow_line -%}
+          <span class="ct-eyebrow__line ct-draw" style="--d:.15s" aria-hidden="true"></span>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    {%- if s.heading != blank -%}
+      <h2 class="ct-heading">
+        {%- for line in heading_lines -%}
+          {%- assign t = line | strip -%}
+          {%- if t != blank -%}
+            <span class="ct-line"><span class="ct-lr" style="--d:{{ forloop.index0 | times: 0.12 | plus: 0.1 }}s">{{ t }}</span></span>
+          {%- endif -%}
+        {%- endfor -%}
+      </h2>
+    {%- endif -%}
+
+    {%- if s.show_underline -%}
+      <span class="ct-underline ct-draw" style="--d:.45s" aria-hidden="true"></span>
+    {%- endif -%}
+
+    <div class="ct-table" role="table" aria-label="{{ s.heading | strip_newlines | escape }}">
+      <div class="ct-frame-bg" style="grid-row: 1 / span {{ span }}" aria-hidden="true"></div>
+      <div class="ct-frame ct-fr" style="grid-row: 1 / span {{ span }}" aria-hidden="true"></div>
+
+      <div class="ct-row ct-row--head" role="row" style="--idx:0;--gr:1">
+        <div class="ct-c ct-c--head ct-c--head-blank" role="presentation" aria-hidden="true"></div>
+        <div class="ct-c ct-c--head ct-c--head-typical" role="columnheader">{{ s.col_typical_title | escape }}</div>
+        <div class="ct-c ct-c--head ct-c--head-partner" role="columnheader">
+          {%- if s.partner_icon_image != blank -%}
+            <span class="ct-head-icon" aria-hidden="true">
+              <img src="{{ s.partner_icon_image | image_url: width: 120 }}" width="36" height="36" alt="" loading="lazy">
+            </span>
+          {%- elsif s.show_partner_icon -%}
+            <span class="ct-head-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </span>
+          {%- endif -%}
+          <span>{{ s.col_partner_title | escape }}</span>
+        </div>
+      </div>
+
+      {%- for block in section.blocks -%}
+        <div
+          class="ct-row{% if forloop.first %} ct-row--first{% endif %}{% if forloop.last %} ct-row--last{% endif %}"
+          role="row"
+          style="--idx:{{ forloop.index }};--gr:{{ forloop.index | plus: 1 }}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="ct-c ct-c--label" role="rowheader">
+            {%- if block.settings.icon_image != blank -%}
+              <span class="ct-icon" aria-hidden="true">
+                <img src="{{ block.settings.icon_image | image_url: width: 140 }}" width="46" height="46" alt="" loading="lazy">
+              </span>
+            {%- elsif block.settings.icon != 'none' -%}
+              <span class="ct-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  {%- case block.settings.icon -%}
+                    {%- when 'bean' -%}
+                      <ellipse cx="12" cy="12" rx="6" ry="9.5" transform="rotate(40 12 12)"/><path d="M6.4 13.8c2.7.3 3.6-2.5 4.6-3.5s2.3-1.6 3.4-2.9"/>
+                    {%- when 'tag' -%}
+                      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/>
+                    {%- when 'book' -%}
+                      <path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+                    {%- when 'box' -%}
+                      <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>
+                    {%- when 'headset' -%}
+                      <path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/>
+                    {%- when 'truck' -%}
+                      <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+                    {%- when 'shield' -%}
+                      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+                    {%- when 'leaf' -%}
+                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    {%- when 'star' -%}
+                      <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>
+                    {%- when 'clock' -%}
+                      <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                    {%- when 'coffee' -%}
+                      <path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>
+                  {%- endcase -%}
+                </svg>
+              </span>
+            {%- endif -%}
+            <span class="ct-label-text">{{ block.settings.label | escape }}</span>
+          </div>
+
+          <div class="ct-c ct-c--typical" role="cell">
+            <span class="ct-body">
+              <span class="ct-mlabel">{{ s.col_typical_title | escape }}</span>
+              <span class="ct-text">{{ block.settings.typical | escape }}</span>
+            </span>
+          </div>
+
+          <div class="ct-c ct-c--partner" role="cell">
+            <span class="ct-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="ct-body">
+              <span class="ct-mlabel">{{ s.col_partner_title | escape }}</span>
+              <span class="ct-text">{{ block.settings.partner | escape }}</span>
+            </span>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+  .cothas-cmp { position: relative; overflow: hidden; isolation: isolate; padding: var(--ct-pt) var(--ct-side) var(--ct-pb); background: linear-gradient(135deg, var(--ct-bg1), var(--ct-bg2)); font-family: var(--ct-b-font); color: var(--ct-typ-text); }
+  .cothas-cmp *, .cothas-cmp *::before, .cothas-cmp *::after { box-sizing: border-box; }
+  .cothas-cmp img { display: block; max-width: 100%; height: auto; }
+  .ct-inner { position: relative; z-index: 2; max-width: var(--ct-max); margin: 0 auto; }
+
+  /* Heading block */
+  .ct-eyebrow { display: flex; align-items: center; gap: 18px; margin: 0 0 18px; font-size: 15px; font-weight: var(--ct-b-bold); letter-spacing: .3em; text-transform: uppercase; color: var(--ct-eyebrow); }
+  .ct-eyebrow__line { display: block; width: 110px; height: 1px; background: currentColor; opacity: .6; transform-origin: left; }
+  .ct-heading { margin: 0; max-width: 13em; font-family: var(--ct-h-font); font-weight: var(--ct-h-weight); font-size: var(--ct-h-size); line-height: 1.08; letter-spacing: -.01em; color: var(--ct-heading); }
+  .ct-line { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
+  .ct-line > span { display: block; }
+  .ct-underline { display: block; width: 120px; height: 5px; margin-top: 26px; border-radius: 99px; background: var(--ct-accent); transform-origin: left; }
+
+  /* Decorations */
+  .ct-decor { position: absolute; z-index: 1; pointer-events: none; transform: translate3d(0, var(--ct-par, 0px), 0); will-change: transform; }
+  .ct-decor--leaf { top: var(--ct-leaf-y); right: var(--ct-leaf-x); width: var(--ct-leaf-w); }
+  .ct-decor--land { top: var(--ct-land-y); right: var(--ct-land-x); width: var(--ct-land-w); }
+  .ct-decor--land img { opacity: var(--ct-land-o); mix-blend-mode: multiply; }
+  .ct-decor--beans { left: var(--ct-beans-x); bottom: var(--ct-beans-y); width: var(--ct-beans-w); }
+  .cothas-cmp[data-float="true"] .ct-decor--leaf img { transform-origin: 90% 4%; animation: ct-sway 9s ease-in-out infinite; }
+  .cothas-cmp[data-float="true"] .ct-decor--beans img { animation: ct-float 7s ease-in-out infinite; }
+
+  /* Table (desktop) */
+  .ct-table { position: relative; z-index: 2; display: grid; margin-top: var(--ct-table-gap); grid-template-columns: var(--ct-label-w) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: var(--ct-head-h); grid-auto-rows: minmax(var(--ct-row-h), auto); }
+  .ct-row { display: contents; --i: var(--idx); }
+  /* Explicit placement: label = col 1, typical = col 2, partner = col 3 */
+  .ct-c--label, .ct-c--head-blank { grid-column: 1; grid-row: var(--gr); }
+  .ct-c--typical, .ct-c--head-typical { grid-column: 2; grid-row: var(--gr); }
+  .ct-c--partner, .ct-c--head-partner { grid-column: 3; grid-row: var(--gr); }
+  .ct-c { position: relative; z-index: 1; display: flex; align-items: center; min-width: 0; padding: 14px 32px; }
+
+  .ct-frame-bg, .ct-frame { grid-column: 3; margin-bottom: calc(var(--ct-ext) * -1); border-radius: var(--ct-r); pointer-events: none; }
+  .ct-frame-bg { z-index: 0; background: var(--ct-par-bg2); box-shadow: 0 34px 60px -28px rgba(80, 38, 12, .45); }
+  .ct-frame { z-index: 3; border: 2px solid var(--ct-frame); }
+  .cothas-cmp[data-glow="true"] .ct-frame { animation: ct-glow 4.5s ease-in-out 1.6s infinite; }
+
+  /* Header cells */
+  .ct-c--head { justify-content: center; gap: 14px; text-align: center; font-size: var(--ct-head-size); font-weight: var(--ct-b-bold); letter-spacing: .1em; text-transform: uppercase; line-height: 1.2; }
+  .ct-c--head-blank { padding: 0; }
+  .ct-c--head-typical { background: var(--ct-typ-head-bg); color: var(--ct-typ-head-text); border-top-left-radius: var(--ct-r); }
+  .ct-c--head-partner { background: linear-gradient(180deg, var(--ct-par-head1), var(--ct-par-head2)); color: var(--ct-par-head-text); border-radius: var(--ct-r) var(--ct-r) 0 0; }
+  .ct-head-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: 0 0 auto; color: var(--ct-label-icon); }
+  .ct-head-icon svg, .ct-head-icon img { width: 100%; height: 100%; object-fit: contain; }
+
+  /* Label column */
+  .ct-c--label { gap: 20px; background: linear-gradient(160deg, var(--ct-label-bg1), var(--ct-label-bg2)); color: var(--ct-label-text); font-size: var(--ct-label-size); font-weight: var(--ct-b-bold); line-height: 1.2; border-bottom: 1px solid var(--ct-divider); transition: filter .35s ease; }
+  .ct-row--first .ct-c--label { border-top-left-radius: var(--ct-r); }
+  .ct-row--last .ct-c--label { border-bottom-left-radius: var(--ct-r); border-bottom-color: transparent; }
+  .ct-icon { flex: 0 0 auto; display: grid; place-items: center; width: 46px; height: 46px; color: var(--ct-label-icon); transition: transform .45s var(--ct-spring); }
+  .ct-icon svg, .ct-icon img { width: 100%; height: 100%; object-fit: contain; }
+
+  /* Typical column */
+  .ct-c--typical { background: var(--ct-typ-bg); color: var(--ct-typ-text); font-size: var(--ct-body-size); line-height: 1.35; border-bottom: 1px solid var(--ct-typ-line); transition: filter .35s ease; }
+  .ct-row--last .ct-c--typical { border-bottom-color: transparent; }
+
+  /* Partner column */
+  .ct-c--partner { gap: 18px; background: linear-gradient(180deg, var(--ct-par-bg1), var(--ct-par-bg2)); color: var(--ct-par-text); font-size: var(--ct-body-size); font-weight: var(--ct-b-bold); line-height: 1.3; border-bottom: 1px solid var(--ct-par-line); transition: filter .35s ease; }
+  .ct-row--last .ct-c--partner { border-bottom-color: transparent; border-radius: 0 0 var(--ct-r) var(--ct-r); }
+  .ct-check { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(145deg, var(--ct-check1), var(--ct-check2)); color: var(--ct-check-fg); box-shadow: 0 5px 12px -3px rgba(140, 75, 10, .55), inset 0 1px 0 rgba(255, 255, 255, .45); transition: transform .45s var(--ct-spring); }
+  .ct-check svg { width: 22px; height: 22px; stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+  .ct-body { display: flex; flex-direction: column; min-width: 0; }
+  .ct-mlabel { display: none; }
+
+  /* Hover */
+  .cothas-cmp[data-hover="true"] .ct-row:not(.ct-row--head):hover .ct-c--label { filter: brightness(1.14); }
+  .cothas-cmp[data-hover="true"] .ct-row:not(.ct-row--head):hover .ct-c--typical,
+  .cothas-cmp[data-hover="true"] .ct-row:not(.ct-row--head):hover .ct-c--partner { filter: brightness(1.04) saturate(1.06); }
+  .cothas-cmp[data-hover="true"] .ct-row:hover .ct-icon { transform: scale(1.14) rotate(-6deg); }
+  .cothas-cmp[data-hover="true"] .ct-row:hover .ct-check { transform: scale(1.12); }
+
+  /* Entrance animation (only armed when JS runs and motion is allowed) */
+  .ct-c--label { --fx: var(--ct-lx); --fy: var(--ct-ly); --n: 0; }
+  .ct-c--typical { --fx: var(--ct-tx); --fy: var(--ct-ty); --n: 1; }
+  .ct-c--partner { --fx: var(--ct-px); --fy: var(--ct-py); --n: 2; }
+  .ct-c--head-typical, .ct-c--head-partner { --fx: 0px; --fy: -22px; }
+  .ct-c--head-typical { --n: 1; }
+  .ct-c--head-partner { --n: 2; }
+  .ct-r { --fx: 0px; --fy: var(--ct-ry); }
+  .ct-row { --delay: calc(var(--ct-base) + var(--i) * var(--ct-stagger)); }
+
+  .is-armed .ct-r, .is-armed .ct-fr { opacity: 0; }
+  .is-armed .ct-lr { transform: translateY(112%); }
+  .is-armed .ct-draw { transform: scaleX(0); }
+  .is-armed .ct-row .ct-c { opacity: 0; }
+  .is-armed .ct-row.is-in .ct-c { opacity: 1; }
+
+  .is-armed.is-visible .ct-r { opacity: 1; animation: ct-in var(--ct-dur) var(--ct-ease) var(--d, 0s) backwards; }
+  .is-armed.is-visible .ct-lr { transform: none; animation: ct-line var(--ct-dur) var(--ct-ease) var(--d, 0s) backwards; }
+  .is-armed.is-visible .ct-draw { transform: none; animation: ct-draw var(--ct-dur) var(--ct-ease) var(--d, 0s) backwards; }
+  .is-armed.is-visible .ct-fr { opacity: 1; animation: ct-frame calc(var(--ct-dur) * 1.2) var(--ct-ease) calc(var(--ct-base) + .15s) backwards; }
+  .is-armed.is-visible[data-glow="true"] .ct-fr { animation: ct-frame calc(var(--ct-dur) * 1.2) var(--ct-ease) calc(var(--ct-base) + .15s) backwards, ct-glow 4.5s ease-in-out 2.2s infinite; }
+  .is-armed .ct-row.is-in .ct-c { animation: ct-in var(--ct-dur) var(--ct-ease) calc(var(--delay) + var(--n) * .07s) backwards; }
+  .is-armed .ct-row.is-in .ct-icon { animation: ct-pop .7s var(--ct-spring) calc(var(--delay) + .2s) backwards; }
+  .is-armed .ct-row.is-in .ct-check { animation: ct-pop .6s var(--ct-spring) calc(var(--delay) + .4s) backwards; }
+  .is-armed .ct-row.is-in .ct-check svg path { animation: ct-stroke .5s ease-out calc(var(--delay) + .6s) backwards; }
+
+  @keyframes ct-in { from { opacity: 0; transform: translate3d(var(--fx, 0px), var(--fy, 0px), 0); } }
+  @keyframes ct-line { from { transform: translateY(112%); } }
+  @keyframes ct-draw { from { transform: scaleX(0); } }
+  @keyframes ct-frame { from { opacity: 0; transform: scale(.985); } }
+  @keyframes ct-pop { from { opacity: 0; transform: scale(0) rotate(-30deg); } }
+  @keyframes ct-stroke { from { stroke-dashoffset: 1; } }
+  @keyframes ct-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.8deg); } }
+  @keyframes ct-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  @keyframes ct-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 153, 43, 0); } 50% { box-shadow: 0 0 0 9px rgba(217, 153, 43, .16), 0 0 38px rgba(217, 153, 43, .28); } }
+
+  /* Mobile: each row becomes a card */
+  @media (max-width: 749px) {
+    .ct-heading { font-size: var(--ct-h-size-m); }
+    .ct-eyebrow { font-size: 13px; gap: 12px; }
+    .ct-eyebrow__line { width: 60px; }
+    .ct-table { display: block; margin-top: 36px; }
+    .ct-row--head, .ct-frame, .ct-frame-bg { display: none; }
+    .ct-row { display: block; --i: 0; margin-bottom: 18px; border-radius: var(--ct-r); overflow: hidden; box-shadow: 0 16px 32px -20px rgba(60, 30, 10, .5); }
+    .ct-row--last { margin-bottom: 0; }
+    .ct-c { padding: 16px 20px; }
+    .ct-c--label, .ct-row--first .ct-c--label, .ct-row--last .ct-c--label { border-radius: 0; border-bottom: 0; --fx: 0px; --fy: 20px; }
+    .ct-c--typical, .ct-c--partner { --fx: 0px; --fy: 20px; }
+    .ct-c--typical { align-items: flex-start; }
+    .ct-row--last .ct-c--partner { border-radius: 0; border-bottom: 0; }
+    .ct-c--partner { border-bottom: 0; }
+    .ct-mlabel { display: block; margin-bottom: 4px; font-size: 11px; font-weight: var(--ct-b-bold); letter-spacing: .14em; text-transform: uppercase; opacity: .65; }
+    .ct-icon { width: 38px; height: 38px; }
+    .ct-check { width: 38px; height: 38px; }
+    .ct-check svg { width: 19px; height: 19px; }
+    .ct-decor { width: calc(var(--ct-leaf-w) * var(--ct-dm)); }
+    .ct-decor--land { width: calc(var(--ct-land-w) * var(--ct-dm)); }
+    .ct-decor--beans { width: calc(var(--ct-beans-w) * var(--ct-dm)); }
+    .cothas-cmp[data-mobile-decor="false"] .ct-decor { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cothas-cmp *, .cothas-cmp *::before, .cothas-cmp *::after { animation: none !important; transition: none !important; }
+    .is-armed .ct-r, .is-armed .ct-fr, .is-armed .ct-row .ct-c { opacity: 1 !important; }
+    .is-armed .ct-lr, .is-armed .ct-draw { transform: none !important; }
+  }
+{%- endstylesheet -%}
+
+<script>
+  (function () {
+    var root = document.getElementById('ct-{{ section.id }}');
+    if (!root) return;
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var animate = root.dataset.anim === 'true' && !reduce;
+    var replay = root.dataset.replay === 'true';
+    var desktop = window.matchMedia('(min-width: 750px)');
+    var rows = [].slice.call(root.querySelectorAll('.ct-row'));
+
+    function setRows(on) { rows.forEach(function (r) { r.classList.toggle('is-in', on); }); }
+
+    if (!animate || !('IntersectionObserver' in window)) {
+      root.classList.add('is-visible');
+      setRows(true);
+    } else {
+      root.classList.add('is-armed');
+
+      var rootIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            root.classList.add('is-visible');
+            if (desktop.matches) setRows(true);
+            if (!replay) rootIO.unobserve(root);
+          } else if (replay) {
+            root.classList.remove('is-visible');
+            setRows(false);
+          }
+        });
+      }, { threshold: 0.15 });
+      rootIO.observe(root);
+
+      /* On phones each row animates as it scrolls into view */
+      var rowIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (desktop.matches) return;
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            if (!replay) rowIO.unobserve(e.target);
+          } else if (replay) {
+            e.target.classList.remove('is-in');
+          }
+        });
+      }, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
+      rows.forEach(function (r) { rowIO.observe(r); });
+
+      var onMq = function () {
+        if (desktop.matches && root.classList.contains('is-visible')) setRows(true);
+      };
+      if (desktop.addEventListener) desktop.addEventListener('change', onMq);
+      else if (desktop.addListener) desktop.addListener(onMq);
+    }
+
+    /* Gentle parallax on the decorative images */
+    var decor = [].slice.call(root.querySelectorAll('[data-speed]'));
+    if (root.dataset.parallax === 'true' && !reduce && decor.length) {
+      var ticking = false;
+      var update = function () {
+        ticking = false;
+        var r = root.getBoundingClientRect(), vh = window.innerHeight;
+        if (r.bottom < 0 || r.top > vh) return;
+        var p = r.top + r.height / 2 - vh / 2;
+        decor.forEach(function (d) {
+          var y = Math.max(-60, Math.min(60, p * parseFloat(d.dataset.speed)));
+          d.style.setProperty('--ct-par', y.toFixed(1) + 'px');
+        });
+      };
+      var onScroll = function () {
+        if (!root.isConnected) {
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+          return;
+        }
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Supplier comparison",
+  "tag": "section",
+  "class": "ct-section",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "The comparison" },
+    { "type": "checkbox", "id": "show_eyebrow_line", "label": "Show line after eyebrow", "default": true },
+    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Each new line animates in separately.", "default": "What Actually Changes\nWhen You Switch." },
+    { "type": "checkbox", "id": "show_underline", "label": "Show accent underline", "default": true },
+    { "type": "text", "id": "col_typical_title", "label": "Middle column title", "default": "Your typical supplier" },
+    { "type": "text", "id": "col_partner_title", "label": "Highlighted column title", "default": "Cothas Trade Partnership" },
+    { "type": "checkbox", "id": "show_partner_icon", "label": "Show leaf icon in highlighted header", "default": true },
+    { "type": "image_picker", "id": "partner_icon_image", "label": "Custom header icon", "info": "Optional. Replaces the leaf icon." },
+
+    { "type": "header", "content": "Decorative images" },
+    { "type": "image_picker", "id": "leaf_image", "label": "Top-right image (coffee branch)", "info": "Transparent PNG or WebP works best." },
+    { "type": "range", "id": "leaf_width", "label": "Width", "min": 10, "max": 60, "step": 1, "unit": "%", "default": 26 },
+    { "type": "range", "id": "leaf_x", "label": "Offset from right", "min": -10, "max": 10, "step": 1, "unit": "%", "default": -2 },
+    { "type": "range", "id": "leaf_y", "label": "Offset from top", "min": -10, "max": 10, "step": 1, "unit": "%", "default": -3 },
+    { "type": "image_picker", "id": "land_image", "label": "Background landscape sketch" },
+    { "type": "range", "id": "land_width", "label": "Width", "min": 10, "max": 70, "step": 1, "unit": "%", "default": 40 },
+    { "type": "range", "id": "land_x", "label": "Offset from right", "min": 0, "max": 60, "step": 1, "unit": "%", "default": 24 },
+    { "type": "range", "id": "land_y", "label": "Offset from top", "min": 0, "max": 30, "step": 1, "unit": "%", "default": 6 },
+    { "type": "range", "id": "land_opacity", "label": "Opacity", "min": 10, "max": 100, "step": 5, "unit": "%", "default": 70 },
+    { "type": "image_picker", "id": "beans_image", "label": "Bottom-left image (coffee beans)" },
+    { "type": "range", "id": "beans_width", "label": "Width", "min": 5, "max": 40, "step": 1, "unit": "%", "default": 16 },
+    { "type": "range", "id": "beans_x", "label": "Offset from left", "min": -10, "max": 20, "step": 1, "unit": "%", "default": -2 },
+    { "type": "range", "id": "beans_y", "label": "Offset from bottom", "min": -10, "max": 20, "step": 1, "unit": "%", "default": -3 },
+    { "type": "checkbox", "id": "decor_mobile", "label": "Show decorative images on mobile", "default": true },
+    { "type": "range", "id": "decor_mobile_scale", "label": "Mobile image size", "min": 30, "max": 100, "step": 5, "unit": "%", "default": 60 },
+
+    { "type": "header", "content": "Colours: section" },
+    { "type": "color", "id": "bg_from", "label": "Background start", "default": "#FBF3E6" },
+    { "type": "color", "id": "bg_to", "label": "Background end", "default": "#F3E4CC" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#4A2412" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#4A1F10" },
+    { "type": "color", "id": "accent", "label": "Accent (underline, dividers)", "default": "#D99A2B" },
+
+    { "type": "header", "content": "Colours: label column" },
+    { "type": "color", "id": "label_bg_from", "label": "Background start", "default": "#2F5A37" },
+    { "type": "color", "id": "label_bg_to", "label": "Background end", "default": "#20432A" },
+    { "type": "color", "id": "label_text", "label": "Text", "default": "#F6E9D2" },
+    { "type": "color", "id": "label_icon", "label": "Icons", "default": "#D9A94A" },
+
+    { "type": "header", "content": "Colours: middle column" },
+    { "type": "color", "id": "typical_bg", "label": "Background", "default": "#FBF1E1" },
+    { "type": "color", "id": "typical_text", "label": "Text", "default": "#3A2318" },
+    { "type": "color", "id": "typical_head_bg", "label": "Header background", "default": "#F5E7D0" },
+    { "type": "color", "id": "typical_head_text", "label": "Header text", "default": "#3B1D0F" },
+
+    { "type": "header", "content": "Colours: highlighted column" },
+    { "type": "color", "id": "partner_bg_from", "label": "Background start", "default": "#FCEFD9" },
+    { "type": "color", "id": "partner_bg_to", "label": "Background end", "default": "#F8E3BF" },
+    { "type": "color", "id": "partner_text", "label": "Text", "default": "#3A1C0D" },
+    { "type": "color", "id": "partner_head_from", "label": "Header start", "default": "#74341A" },
+    { "type": "color", "id": "partner_head_to", "label": "Header end", "default": "#5A2410" },
+    { "type": "color", "id": "partner_head_text", "label": "Header text", "default": "#F7E7CF" },
+    { "type": "color", "id": "frame_border", "label": "Frame border", "default": "#D9992B" },
+    { "type": "color", "id": "check_from", "label": "Check badge start", "default": "#E8A94A" },
+    { "type": "color", "id": "check_to", "label": "Check badge end", "default": "#C47B20" },
+    { "type": "color", "id": "check_color", "label": "Check mark", "default": "#FFF6E5" },
+
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "heading_font", "label": "Heading font", "default": "playfair_display_n7" },
+    { "type": "font_picker", "id": "body_font", "label": "Body font", "default": "assistant_n4" },
+    { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "min": 28, "max": 96, "step": 2, "unit": "px", "default": 68 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 24, "max": 56, "step": 2, "unit": "px", "default": 38 },
+    { "type": "range", "id": "body_size", "label": "Cell text size", "min": 14, "max": 24, "step": 1, "unit": "px", "default": 19 },
+    { "type": "range", "id": "label_size", "label": "Row label size", "min": 16, "max": 30, "step": 1, "unit": "px", "default": 23 },
+    { "type": "range", "id": "head_size", "label": "Column title size", "min": 11, "max": 22, "step": 1, "unit": "px", "default": 17 },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "max_width", "label": "Max width", "min": 800, "max": 1600, "step": 20, "unit": "px", "default": 1340 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 88 },
+    { "type": "range", "id": "side_padding", "label": "Side padding", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "table_gap", "label": "Space above table", "min": 16, "max": 120, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "label_width", "label": "Label column width", "min": 20, "max": 40, "step": 1, "unit": "%", "default": 28 },
+    { "type": "range", "id": "row_height", "label": "Minimum row height", "min": 70, "max": 160, "step": 2, "unit": "px", "default": 100 },
+    { "type": "range", "id": "head_height", "label": "Column title height", "min": 56, "max": 110, "step": 2, "unit": "px", "default": 84 },
+    { "type": "range", "id": "radius", "label": "Corner radius", "min": 6, "max": 40, "step": 2, "unit": "px", "default": 26 },
+    { "type": "range", "id": "frame_extend", "label": "Highlighted column extends below table", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 10 },
+
+    { "type": "header", "content": "Animation" },
+    { "type": "checkbox", "id": "enable_animation", "label": "Enable scroll animations", "default": true },
+    {
+      "type": "select", "id": "animation_style", "label": "Entrance style", "default": "slide",
+      "options": [
+        { "value": "slide", "label": "Slide in from the sides" },
+        { "value": "rise", "label": "Rise up" },
+        { "value": "fade", "label": "Fade only" }
+      ]
+    },
+    {
+      "type": "select", "id": "animation_easing", "label": "Easing", "default": "smooth",
+      "options": [
+        { "value": "smooth", "label": "Smooth" },
+        { "value": "expo", "label": "Snappy" },
+        { "value": "spring", "label": "Springy" }
+      ]
+    },
+    { "type": "range", "id": "anim_duration", "label": "Duration", "min": 300, "max": 1600, "step": 50, "unit": "ms", "default": 800 },
+    { "type": "range", "id": "anim_stagger", "label": "Delay between rows", "min": 40, "max": 400, "step": 10, "unit": "ms", "default": 120 },
+    { "type": "checkbox", "id": "replay", "label": "Replay when scrolling back into view", "default": false },
+    { "type": "checkbox", "id": "decor_float", "label": "Floating / swaying decorative images", "default": true },
+    { "type": "checkbox", "id": "decor_parallax", "label": "Parallax on decorative images", "default": true },
+    { "type": "checkbox", "id": "frame_glow", "label": "Soft glow on highlighted column", "default": true },
+    { "type": "checkbox", "id": "hover_effects", "label": "Row hover effects", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Comparison row",
+      "limit": 10,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Row label", "default": "Batch consistency" },
+        {
+          "type": "select", "id": "icon", "label": "Icon", "default": "bean",
+          "options": [
+            { "value": "bean", "label": "Coffee bean" },
+            { "value": "tag", "label": "Price tag" },
+            { "value": "book", "label": "Open book" },
+            { "value": "box", "label": "Package" },
+            { "value": "headset", "label": "Headset" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "star", "label": "Star" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "coffee", "label": "Coffee cup" },
+            { "value": "none", "label": "No icon" }
+          ]
+        },
+        { "type": "image_picker", "id": "icon_image", "label": "Custom icon", "info": "Optional. Overrides the icon above." },
+        { "type": "text", "id": "typical", "label": "Typical supplier text", "default": "Varies by season, by trader, by luck" },
+        { "type": "text", "id": "partner", "label": "Partnership text", "default": "Same roast profile, every month, contracted" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Supplier comparison",
+      "blocks": [
+        {
+          "type": "row",
+          "settings": {
+            "label": "Batch consistency",
+            "icon": "bean",
+            "typical": "Varies by season, by trader, by luck",
+            "partner": "Same roast profile, every month, contracted"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "label": "Pricing",
+            "icon": "tag",
+            "typical": "Renegotiated — or hiked — mid-season",
+            "partner": "Locked for a half year or full year, agreed up front"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "label": "Story for your menu",
+            "icon": "book",
+            "typical": "“Coffee beans” — no origin, no story",
+            "partner": "Single-origin stories you can sell"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "label": "Supply in a weak season",
+            "icon": "box",
+            "typical": "First cut when stock runs short",
+            "partner": "Contracted volume, honoured regardless"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "label": "Blending support",
+            "icon": "headset",
+            "typical": "You’re on your own",
+            "partner": "Cothas roast expertise, on call"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

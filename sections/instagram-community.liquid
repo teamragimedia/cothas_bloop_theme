@@ -1,0 +1,541 @@
+
+{% assign section_id = section.id %}
+
+{% style %}
+.instagram-community-{{ section_id }} {
+  width: 100%;
+  padding: 32px;
+  box-sizing: border-box;
+  background: {{ section.settings.background_color }};
+  color: {{ section.settings.text_color }};
+}
+
+.instagram-community-{{ section_id }} .ic-hero {
+  position: relative;
+  min-height: {{ section.settings.tile_height }}px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30px;
+  overflow: hidden;
+}
+
+.instagram-community-{{ section_id }} .ic-intro {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 24px 30%;
+}
+
+.instagram-community-{{ section_id }} .ic-heading {
+  margin: 0 0 16px;
+  color: {{ section.settings.heading_color }};
+}
+
+.instagram-community-{{ section_id }} .ic-explore {
+  display: inline-flex;
+  padding: 12px 24px;
+  background: {{ section.settings.button_color }};
+  color: {{ section.settings.button_text_color }};
+  border: {{ section.settings.button_border_width }}px solid {{ section.settings.button_border_color }};
+  border-radius: {{ section.settings.button_radius }}px;
+  text-decoration: none;
+}
+
+.instagram-community-{{ section_id }} .ic-tile {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: {{ section.settings.tile_width }}%;
+  height: 100%;
+  object-fit: {{ section.settings.tile_fit }};
+}
+
+.instagram-community-{{ section_id }} .ic-card {
+  max-width: 1100px;
+  margin: auto;
+  background: {{ section.settings.profile_background }};
+  border: {{ section.settings.profile_border_width }}px solid {{ section.settings.profile_border_color }};
+  border-radius: {{ section.settings.profile_border_radius }}px;
+  overflow: hidden;
+}
+
+.instagram-community-{{ section_id }} .ic-profile {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 24px;
+}
+
+.instagram-community-{{ section_id }} .ic-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #eee;
+}
+
+.instagram-community-{{ section_id }} .ic-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.instagram-community-{{ section_id }} .ic-username {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.instagram-community-{{ section_id }} .ic-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.instagram-community-{{ section_id }} .ic-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.instagram-community-{{ section_id }} .ic-stat-line {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.instagram-community-{{ section_id }} .ic-stat strong {
+  font-size: 14px;
+}
+
+.instagram-community-{{ section_id }} .ic-follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  background: {{ section.settings.follow_background }};
+  color: {{ section.settings.follow_text_color }};
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.instagram-community-{{ section_id }} .ic-follow svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+/* Instafeed app block area */
+.instagram-community-{{ section_id }} .ic-feed {
+  padding: {{ section.settings.gallery_padding_top }}px 18px {{ section.settings.gallery_padding_bottom }}px;
+}
+
+.instagram-community-{{ section_id }} .ic-feed .shopify-block {
+  width: 100%;
+}
+
+/* Common Instafeed gallery layout */
+.instagram-community-{{ section_id }} .ic-feed ul,
+.instagram-community-{{ section_id }} .ic-feed .instafeed-container,
+.instagram-community-{{ section_id }} .ic-feed .instafeed-shopify {
+  max-width: 100%;
+}
+
+@media(max-width: 640px) {
+  .instagram-community-{{ section_id }} {
+    padding: 18px;
+  }
+
+  .instagram-community-{{ section_id }} .ic-intro {
+    padding: 20px 30% 20px 10px;
+  }
+
+  .instagram-community-{{ section_id }} .ic-profile {
+    grid-template-columns: 65px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 12px;
+  }
+
+  .instagram-community-{{ section_id }} .ic-avatar {
+    width: 65px;
+    height: 65px;
+  }
+
+  .instagram-community-{{ section_id }} .ic-stats {
+    gap: 10px;
+  }
+
+  .instagram-community-{{ section_id }} .ic-stat {
+    font-size: 11px;
+  }
+
+  .instagram-community-{{ section_id }} .ic-stat strong {
+    font-size: 12px;
+  }
+
+  .instagram-community-{{ section_id }} .ic-follow {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .instagram-community-{{ section_id }} .ic-feed {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+{% endstyle %}
+
+<section class="instagram-community-{{ section_id }}">
+  <div class="ic-hero">
+    {% if section.settings.tile_image != blank %}
+      <img
+        class="ic-tile"
+        src="{{ section.settings.tile_image | image_url: width: 1000 }}"
+        alt="{{ section.settings.tile_image.alt | escape }}"
+        loading="lazy"
+      >
+    {% endif %}
+
+    <div class="ic-intro">
+      <h2 class="ic-heading">{{ section.settings.heading | escape }}</h2>
+
+      {% if section.settings.button_link != blank %}
+        <a class="ic-explore" href="{{ section.settings.button_link }}">
+          {{ section.settings.button_label | escape }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ic-card">
+    <div class="ic-profile">
+      <div class="ic-avatar">
+        {% if section.settings.profile_image != blank %}
+          <img
+            src="{{ section.settings.profile_image | image_url: width: 200 }}"
+            alt="{{ section.settings.username | escape }}"
+            loading="lazy"
+          >
+        {% else %}
+          {{ 'image' | placeholder_svg_tag }}
+        {% endif %}
+      </div>
+
+      <div class="ic-profile-details">
+        <p class="ic-username">{{ section.settings.username | escape }}</p>
+
+        <div class="ic-stats">
+          <div class="ic-stat">
+            <div class="ic-stat-line">
+              <strong>{{ section.settings.posts_count | escape }}</strong>
+              <span>posts</span>
+            </div>
+            <span>{{ section.settings.profile_name | escape }}</span>
+          </div>
+
+          <div class="ic-stat">
+            <div class="ic-stat-line">
+              <strong>{{ section.settings.followers_count | escape }}</strong>
+              <span>Followers</span>
+            </div>
+            <span>{{ section.settings.category | escape }}</span>
+          </div>
+
+          <div class="ic-stat">
+            <div class="ic-stat-line">
+              <strong>{{ section.settings.following_count | escape }}</strong>
+              <span>Following</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a
+        class="ic-follow"
+        href="{{ section.settings.follow_link | default: '#' }}"
+        target="_blank"
+        rel="noopener"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <circle cx="18" cy="6" r=".8"></circle>
+        </svg>
+        {{ section.settings.follow_label | escape }}
+      </a>
+    </div>
+
+    <div class="ic-feed">
+      {% for block in section.blocks %}
+        {% if block.type == '@app' %}
+          {% render block %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Instagram Community",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading and tile"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Instagram & Community"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#A98237"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Explore Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_image",
+      "label": "Top right decorative image"
+    },
+    {
+      "type": "range",
+      "id": "tile_width",
+      "label": "Tile width",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "tile_height",
+      "label": "Hero height",
+      "min": 200,
+      "max": 700,
+      "step": 50,
+      "unit": "px",
+      "default": 350
+    },
+    {
+      "type": "select",
+      "id": "tile_fit",
+      "label": "Tile image fit",
+      "options": [
+        { "value": "cover", "label": "Cover" },
+        { "value": "contain", "label": "Contain" }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "header",
+      "content": "Instagram profile"
+    },
+    {
+      "type": "image_picker",
+      "id": "profile_image",
+      "label": "Profile logo"
+    },
+    {
+      "type": "text",
+      "id": "username",
+      "label": "Username",
+      "default": "cothas_coffee"
+    },
+    {
+      "type": "text",
+      "id": "posts_count",
+      "label": "Posts count",
+      "default": "1,048"
+    },
+    {
+      "type": "text",
+      "id": "followers_count",
+      "label": "Followers count",
+      "default": "31.4 K"
+    },
+    {
+      "type": "text",
+      "id": "following_count",
+      "label": "Following count",
+      "default": "2"
+    },
+    {
+      "type": "text",
+      "id": "profile_name",
+      "label": "Brand name",
+      "default": "Cothas"
+    },
+    {
+      "type": "text",
+      "id": "category",
+      "label": "Category",
+      "default": "Food and Drink"
+    },
+    {
+      "type": "text",
+      "id": "follow_label",
+      "label": "Follow button text",
+      "default": "Follow"
+    },
+    {
+      "type": "url",
+      "id": "follow_link",
+      "label": "Instagram profile link"
+    },
+    {
+      "type": "color",
+      "id": "follow_background",
+      "label": "Follow button background",
+      "default": "#ED1C2E"
+    },
+    {
+      "type": "color",
+      "id": "follow_text_color",
+      "label": "Follow button text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Card and gallery"
+    },
+    {
+      "type": "range",
+      "id": "gallery_padding_top",
+      "label": "Gallery top padding",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "gallery_padding_bottom",
+      "label": "Gallery bottom padding",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "profile_border_width",
+      "label": "Card border width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "profile_border_color",
+      "label": "Card border color",
+      "default": "#D6D6D6"
+    },
+    {
+      "type": "range",
+      "id": "profile_border_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "profile_background",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Section styling"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Outside background",
+      "default": "#FBF6EF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Profile text color",
+      "default": "#282828"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Explore button background",
+      "default": "#FBF6EF"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Explore button text",
+      "default": "#A98237"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Explore button radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Explore button border width",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Explore button border color",
+      "default": "#A98237"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Community"
+    }
+  ]
+}
+{% endschema %}
