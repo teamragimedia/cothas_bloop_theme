@@ -1,0 +1,138 @@
+{% doc %}
+  @prompt
+    Full-width rounded section with one background image for the whole section.
+    Desktop: two translucent text panels sit on the image, both top-aligned and left-justified,
+    person one at the left and person two at the right edge (with an adjustable extra top offset).
+    Mobile: image comes first, text stacks below it on a solid background color.
+    Every font, size, color, padding (desktop and mobile), panel box and opacity is editable.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign card_alpha = block.settings.card_opacity | divided_by: 100.0 %}
+{% assign card_bg = block.settings.card_color | color_modify: 'alpha', card_alpha %}
+{% assign overlay_alpha = block.settings.overlay_opacity | divided_by: 100.0 %}
+{% style %}
+  {{ block.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ block.settings.body_font | font_face: font_display: 'swap' }}
+
+  .ai-people-{{ ai_gen_id }}{display:block;position:relative;width:{{ block.settings.desktop_width_percent }}%;max-width:100%;margin:{{ block.settings.space_above }}px auto {{ block.settings.space_below }}px;min-height:0;border-radius:{{ block.settings.section_radius }}px;overflow:hidden;box-sizing:border-box;background:{{ block.settings.mobile_background }};font-family:{{ block.settings.body_font.family }},{{ block.settings.body_font.fallback_families }};}
+  .ai-people-{{ ai_gen_id }}__image{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:hidden;}
+  .ai-people-{{ ai_gen_id }}__image img,.ai-people-{{ ai_gen_id }}__image svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{ block.settings.image_position }};display:block;}
+  .ai-people-{{ ai_gen_id }}__image svg{background:#e8e3dc;}
+  .ai-people-{{ ai_gen_id }}__shade{position:absolute;inset:0;background:{{ block.settings.overlay_color }};opacity:{{ overlay_alpha }};z-index:1;pointer-events:none;}
+  .ai-people-{{ ai_gen_id }}__inner{position:relative;z-index:2;min-height:calc({{ block.settings.section_height }}px + {{ block.settings.desktop_top }}px + {{ block.settings.desktop_bottom }}px);box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:{{ block.settings.column_gap }}px;padding:{{ block.settings.desktop_top }}px {{ block.settings.desktop_right }}px {{ block.settings.desktop_bottom }}px {{ block.settings.desktop_left }}px;}
+  .ai-people-{{ ai_gen_id }}__person{box-sizing:border-box;max-width:100%;width:{{ block.settings.card_width_percent }}%;min-width:0;padding:{{ block.settings.panel_padding }}px;background:{{ card_bg }};-webkit-backdrop-filter:blur({{ block.settings.card_blur }}px);backdrop-filter:blur({{ block.settings.card_blur }}px);border-radius:{{ block.settings.panel_radius }}px;text-align:left;}
+  .ai-people-{{ ai_gen_id }}__person--right{justify-self:end;margin-top:{{ block.settings.right_offset }}px;}
+  .ai-people-{{ ai_gen_id }}__name{margin:0 0 4px;font-family:{{ block.settings.heading_font.family }},{{ block.settings.heading_font.fallback_families }};font-weight:{{ block.settings.heading_font.weight }};font-size:{{ block.settings.name_size }}px;line-height:1.2;letter-spacing:{{ block.settings.name_letter_spacing }}px;text-transform:{{ block.settings.heading_transform }};color:{{ block.settings.name_color }};}
+  .ai-people-{{ ai_gen_id }}__role{margin:0 0 12px;font-family:{{ block.settings.heading_font.family }},{{ block.settings.heading_font.fallback_families }};font-weight:{{ block.settings.role_weight }};font-size:{{ block.settings.role_size }}px;line-height:1.3;letter-spacing:{{ block.settings.role_letter_spacing }}px;text-transform:{{ block.settings.heading_transform }};color:{{ block.settings.role_color }};}
+  .ai-people-{{ ai_gen_id }}__bio{font-family:{{ block.settings.body_font.family }},{{ block.settings.body_font.fallback_families }};font-weight:{{ block.settings.body_font.weight }};font-size:{{ block.settings.body_size }}px;line-height:{{ block.settings.body_line_height }};color:{{ block.settings.body_color }};}
+  .ai-people-{{ ai_gen_id }}__bio p{margin:0;}
+  .ai-people-{{ ai_gen_id }}__bio p + p{margin-top:10px;}
+
+  @media screen and (max-width:749px){
+    .ai-people-{{ ai_gen_id }}{width:100%;min-height:0;margin:{{ block.settings.mobile_space_above }}px auto {{ block.settings.mobile_space_below }}px;}
+    .ai-people-{{ ai_gen_id }}__image{position:relative;inset:auto;width:100%;height:{{ block.settings.mobile_image_height }}px;}
+    .ai-people-{{ ai_gen_id }}__inner{min-height:0;grid-template-columns:1fr;align-content:start;gap:{{ block.settings.mobile_gap }}px;padding:{{ block.settings.mobile_top }}px {{ block.settings.mobile_right }}px {{ block.settings.mobile_bottom }}px {{ block.settings.mobile_left }}px;}
+    .ai-people-{{ ai_gen_id }}__person,.ai-people-{{ ai_gen_id }}__person--right{width:100%;justify-self:stretch;margin-top:0;padding:{{ block.settings.mobile_panel_padding }}px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;}
+    .ai-people-{{ ai_gen_id }}__name{font-size:{{ block.settings.mobile_name_size }}px;}
+    .ai-people-{{ ai_gen_id }}__role{font-size:{{ block.settings.mobile_role_size }}px;}
+    .ai-people-{{ ai_gen_id }}__bio{font-size:{{ block.settings.mobile_body_size }}px;}
+  }
+{% endstyle %}
+<div class="ai-people-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-people-{{ ai_gen_id }}__image">
+    {% if block.settings.background_image %}<img src="{{ block.settings.background_image | image_url: width: 2400 }}" alt="{{ block.settings.background_image.alt | escape }}" loading="lazy" width="{{ block.settings.background_image.width }}" height="{{ block.settings.background_image.height }}">{% else %}{{ 'image' | placeholder_svg_tag }}{% endif %}
+    <div class="ai-people-{{ ai_gen_id }}__shade"></div>
+  </div>
+  <div class="ai-people-{{ ai_gen_id }}__inner">
+    <div class="ai-people-{{ ai_gen_id }}__person">
+      <h2 class="ai-people-{{ ai_gen_id }}__name">{{ block.settings.left_name | escape }}</h2>
+      <p class="ai-people-{{ ai_gen_id }}__role">{{ block.settings.left_designation | escape }}</p>
+      <div class="ai-people-{{ ai_gen_id }}__bio">{{ block.settings.left_paragraph }}</div>
+    </div>
+    <div class="ai-people-{{ ai_gen_id }}__person ai-people-{{ ai_gen_id }}__person--right">
+      <h2 class="ai-people-{{ ai_gen_id }}__name">{{ block.settings.right_name | escape }}</h2>
+      <p class="ai-people-{{ ai_gen_id }}__role">{{ block.settings.right_designation | escape }}</p>
+      <div class="ai-people-{{ ai_gen_id }}__bio">{{ block.settings.right_paragraph }}</div>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "People on image",
+  "settings": [
+    { "type": "header", "content": "Image" },
+    { "type": "image_picker", "id": "background_image", "label": "Full section image" },
+    { "type": "select", "id": "image_position", "label": "Image focus", "options": [{ "value": "center center", "label": "Center" }, { "value": "center top", "label": "Top" }, { "value": "center bottom", "label": "Bottom" }, { "value": "left center", "label": "Left" }, { "value": "right center", "label": "Right" }], "default": "center center" },
+    { "type": "color", "id": "overlay_color", "label": "Image overlay color", "default": "#FFFFFF" },
+    { "type": "range", "id": "overlay_opacity", "label": "Image overlay opacity", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 0 },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "section_height", "label": "Desktop height (padding is added)", "min": 300, "max": 900, "step": 50, "unit": "px", "default": 700 },
+    { "type": "range", "id": "section_radius", "label": "Section corner radius", "min": 0, "max": 60, "step": 5, "unit": "px", "default": 30 },
+    { "type": "range", "id": "mobile_image_height", "label": "Mobile image height", "min": 120, "max": 500, "step": 10, "unit": "px", "default": 180 },
+    { "type": "color", "id": "mobile_background", "label": "Mobile / section background color", "default": "#FCF3EB" },
+
+    { "type": "header", "content": "Space outside the section" },
+    { "type": "range", "id": "space_above", "label": "Desktop space above", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 0 },
+    { "type": "range", "id": "space_below", "label": "Desktop space below", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "mobile_space_above", "label": "Mobile space above", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 0 },
+    { "type": "range", "id": "mobile_space_below", "label": "Mobile space below", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 25 },
+
+    { "type": "header", "content": "Person one (left)" },
+    { "type": "text", "id": "left_name", "label": "Name", "default": "C S Nitin" },
+    { "type": "text", "id": "left_designation", "label": "Designation", "default": "Partner" },
+    { "type": "richtext", "id": "left_paragraph", "label": "Paragraph", "default": "<p>It takes more than phenomenal coffee to conquer tongues. And that's the domain of Mr. C. S. Nitin, who has been the spearhead for the aggressive expansion of Cothas Coffee in India and in exports.</p>" },
+
+    { "type": "header", "content": "Person two (right)" },
+    { "type": "text", "id": "right_name", "label": "Name", "default": "C K Sreenathan" },
+    { "type": "text", "id": "right_designation", "label": "Designation", "default": "Managing Partner" },
+    { "type": "richtext", "id": "right_paragraph", "label": "Paragraph", "default": "<p>40 years' experience of singlehandedly creating the crafted filter coffee market in the country has Professor of Indian Filter Coffee.</p>" },
+
+    { "type": "header", "content": "Desktop section padding" },
+    { "type": "range", "id": "desktop_top", "label": "Top padding", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "desktop_right", "label": "Right padding", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 60 },
+    { "type": "range", "id": "desktop_bottom", "label": "Bottom padding", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "desktop_left", "label": "Left padding", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 90 },
+    { "type": "range", "id": "column_gap", "label": "Column gap", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 30 },
+    { "type": "range", "id": "right_offset", "label": "Person two extra top offset (0 = same height as person one)", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "Mobile section padding" },
+    { "type": "range", "id": "mobile_top", "label": "Top padding", "min": 0, "max": 80, "step": 5, "unit": "px", "default": 20 },
+    { "type": "range", "id": "mobile_right", "label": "Right padding", "min": 0, "max": 80, "step": 5, "unit": "px", "default": 20 },
+    { "type": "range", "id": "mobile_bottom", "label": "Bottom padding", "min": 0, "max": 80, "step": 5, "unit": "px", "default": 25 },
+    { "type": "range", "id": "mobile_left", "label": "Left padding", "min": 0, "max": 80, "step": 5, "unit": "px", "default": 20 },
+    { "type": "range", "id": "mobile_gap", "label": "Gap between the two people", "min": 0, "max": 80, "step": 5, "unit": "px", "default": 25 },
+
+    { "type": "header", "content": "Text panel box (desktop)" },
+    { "type": "range", "id": "card_width_percent", "label": "Panel width (% of section)", "min": 15, "max": 50, "step": 1, "unit": "%", "default": 26 },
+    { "type": "range", "id": "panel_padding", "label": "Panel padding", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 10 },
+    { "type": "range", "id": "mobile_panel_padding", "label": "Mobile text padding", "min": 0, "max": 50, "step": 5, "unit": "px", "default": 0 },
+    { "type": "color", "id": "card_color", "label": "Panel background color", "default": "#FFFFFF" },
+    { "type": "range", "id": "card_opacity", "label": "Panel background opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 30 },
+    { "type": "range", "id": "card_blur", "label": "Blur behind panel", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "panel_radius", "label": "Panel corner radius", "min": 0, "max": 40, "step": 5, "unit": "px", "default": 10 },
+
+    { "type": "header", "content": "Name and designation" },
+    { "type": "font_picker", "id": "heading_font", "label": "Name font", "default": "ibm_plex_sans_n7" },
+    { "type": "select", "id": "heading_transform", "label": "Capitalization", "options": [{ "value": "uppercase", "label": "Uppercase" }, { "value": "none", "label": "As entered" }], "default": "uppercase" },
+    { "type": "color", "id": "name_color", "label": "Name color", "default": "#7A3E24" },
+    { "type": "range", "id": "name_size", "label": "Name size", "min": 14, "max": 48, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "mobile_name_size", "label": "Mobile name size", "min": 14, "max": 36, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "name_letter_spacing", "label": "Name letter spacing", "min": 0, "max": 4, "step": 0.5, "unit": "px", "default": 1 },
+    { "type": "select", "id": "role_weight", "label": "Designation weight", "options": [{ "value": "400", "label": "Regular" }, { "value": "500", "label": "Medium" }, { "value": "600", "label": "Semibold" }, { "value": "700", "label": "Bold" }], "default": "500" },
+    { "type": "color", "id": "role_color", "label": "Designation color", "default": "#C4622D" },
+    { "type": "range", "id": "role_size", "label": "Designation size", "min": 10, "max": 30, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "mobile_role_size", "label": "Mobile designation size", "min": 10, "max": 26, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "role_letter_spacing", "label": "Designation letter spacing", "min": 0, "max": 4, "step": 0.5, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "Paragraph" },
+    { "type": "font_picker", "id": "body_font", "label": "Paragraph font", "default": "ibm_plex_sans_n4" },
+    { "type": "color", "id": "body_color", "label": "Paragraph color", "default": "#6A5A50" },
+    { "type": "range", "id": "body_size", "label": "Paragraph size", "min": 10, "max": 26, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "mobile_body_size", "label": "Mobile paragraph size", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "body_line_height", "label": "Paragraph line height", "min": 1, "max": 2, "step": 0.1, "default": 1.6 }
+  ],
+  "presets": [{ "name": "People on image" }],
+  "tag": null,
+  "class": "people-image-block"
+}
+{% endschema %}

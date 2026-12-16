@@ -1,0 +1,98 @@
+{% doc %}
+  @prompt
+    i want section which has width and padding bottom top left right and inside that section we have 2 columns in 1st column  u have subheading, heading, form consisting of email and subject and below that button with hover color and border radius it should be container the section, heading subheading and email address and subject all should come in 1st column that is left second should be empty i should be able to chnage the font style sizes as well
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% capture contact_form_class %}ai-contact-panel-{{ ai_gen_id }}__form{% endcapture %}
+{% capture heading_font_css %}{{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }}{% endcapture %}
+{% capture body_font_css %}{{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }}{% endcapture %}
+
+{% style %}
+  {{ block.settings.heading_font | font_face }}
+  {{ block.settings.body_font | font_face }}
+  .ai-contact-panel-{{ ai_gen_id }} { display:block; box-sizing:border-box; width:{{ block.settings.desktop_width_percent }}%; max-width: 1590px; margin-inline:auto; padding:{{ block.settings.padding_top }}px {{ block.settings.padding_right }}px {{ block.settings.padding_bottom }}px {{ block.settings.padding_left }}px; background:{{ block.settings.background_color }}; color:{{ block.settings.text_color }}; border-radius:{{ block.settings.container_radius }}px; }
+  .ai-contact-panel-{{ ai_gen_id }} *, .ai-contact-panel-{{ ai_gen_id }} *::before, .ai-contact-panel-{{ ai_gen_id }} *::after { box-sizing:border-box; }
+  .ai-contact-panel-{{ ai_gen_id }}__grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:40px; align-items:center; }
+  .ai-contact-panel-{{ ai_gen_id }}__copy { min-width:0; }
+  .ai-contact-panel-{{ ai_gen_id }}__eyebrow { margin:0 0 12px; color:{{ block.settings.accent_color }}; font-family:{{ body_font_css }}; font-size:{{ block.settings.subheading_size }}px; letter-spacing:.12em; text-transform:uppercase; }
+  .ai-contact-panel-{{ ai_gen_id }}__heading { margin:0 0 24px; color:inherit; font-family:{{ heading_font_css }}; font-size:{{ block.settings.heading_size }}px; line-height:1.15; }
+  .ai-contact-panel-{{ ai_gen_id }}__form { display:grid; gap:16px; }
+  .ai-contact-panel-{{ ai_gen_id }}__field { display:grid; gap:7px; }
+  .ai-contact-panel-{{ ai_gen_id }}__label { color:{{ block.settings.text_color }}; font-family:{{ body_font_css }}; font-size:{{ block.settings.label_size }}px; font-weight:600; }
+  .ai-contact-panel-{{ ai_gen_id }}__input { width:100%; min-height:48px; padding:12px 14px; border:1px solid {{ block.settings.input_border_color }}; border-radius:{{ block.settings.input_radius }}px; background:{{ block.settings.input_background }}; color:{{ block.settings.text_color }}; font-family:{{ body_font_css }}; font-size:{{ block.settings.input_size }}px; }
+  .ai-contact-panel-{{ ai_gen_id }}__input:focus-visible, .ai-contact-panel-{{ ai_gen_id }}__button:focus-visible { outline:2px solid {{ block.settings.accent_color }}; outline-offset:3px; }
+  .ai-contact-panel-{{ ai_gen_id }}__button { justify-self:start; min-height:48px; padding:12px 28px; border:1px solid {{ block.settings.button_color }}; border-radius:{{ block.settings.button_radius }}px; background:{{ block.settings.button_color }}; color:{{ block.settings.button_text_color }}; font-family:{{ body_font_css }}; font-size:{{ block.settings.button_size }}px; font-weight:600; cursor:pointer; transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease; }
+  .ai-contact-panel-{{ ai_gen_id }}__button:hover { background:{{ block.settings.button_hover_color }}; border-color:{{ block.settings.button_hover_color }}; color:{{ block.settings.button_hover_text_color }}; }
+  .ai-contact-panel-{{ ai_gen_id }}__status { margin:0; font-family:{{ body_font_css }}; font-size:{{ block.settings.input_size }}px; }
+  .ai-contact-panel-{{ ai_gen_id }}__status--success { color:{{ block.settings.success_color }}; }
+  .ai-contact-panel-{{ ai_gen_id }}__status--error { color:{{ block.settings.error_color }}; }
+  @media screen and (max-width:749px) { .ai-contact-panel-{{ ai_gen_id }} { width:100%; } .ai-contact-panel-{{ ai_gen_id }}__grid { grid-template-columns:1fr; gap:24px; } .ai-contact-panel-{{ ai_gen_id }}__heading { font-size:{{ block.settings.heading_size_mobile }}px; } .ai-contact-panel-{{ ai_gen_id }}__button { width:100%; } }
+{% endstyle %}
+
+<div class="ai-contact-panel-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-contact-panel-{{ ai_gen_id }}__grid">
+    <div>
+      {% if block.settings.subheading != blank %}<p class="ai-contact-panel-{{ ai_gen_id }}__eyebrow">{{ block.settings.subheading | escape }}</p>{% endif %}
+      {% if block.settings.heading != blank %}<h2 class="ai-contact-panel-{{ ai_gen_id }}__heading">{{ block.settings.heading | escape }}</h2>{% endif %}
+      {% form 'contact', class: contact_form_class %}
+        {% if form.posted_successfully? %}
+          <p class="ai-contact-panel-{{ ai_gen_id }}__status ai-contact-panel-{{ ai_gen_id }}__status--success" role="status">{{ block.settings.success_message | escape }}</p>
+        {% else %}
+          {% if form.errors %}<div class="ai-contact-panel-{{ ai_gen_id }}__status ai-contact-panel-{{ ai_gen_id }}__status--error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+          <div class="ai-contact-panel-{{ ai_gen_id }}__field"><label class="ai-contact-panel-{{ ai_gen_id }}__label" for="ContactEmail-{{ ai_gen_id }}">{{ block.settings.email_label | escape }}</label><input class="ai-contact-panel-{{ ai_gen_id }}__input" id="ContactEmail-{{ ai_gen_id }}" type="email" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" required aria-required="true"></div>
+          <div class="ai-contact-panel-{{ ai_gen_id }}__field"><label class="ai-contact-panel-{{ ai_gen_id }}__label" for="ContactSubject-{{ ai_gen_id }}">{{ block.settings.subject_label | escape }}</label><input class="ai-contact-panel-{{ ai_gen_id }}__input" id="ContactSubject-{{ ai_gen_id }}" type="text" name="contact[subject]" required aria-required="true"></div>
+          <button class="ai-contact-panel-{{ ai_gen_id }}__button" type="submit">{{ block.settings.button_label | escape }}</button>
+        {% endif %}
+      {% endform %}
+    </div>
+    <div aria-hidden="true"></div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact form panel",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "We'd love to hear from you" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Get in touch" },
+    { "type": "text", "id": "email_label", "label": "Email label", "default": "Email address" },
+    { "type": "text", "id": "subject_label", "label": "Subject label", "default": "Subject" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Send message" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "Thanks for reaching out. We'll be in touch soon." },
+    { "type": "header", "content": "Typography" },
+    { "type": "font_picker", "id": "heading_font", "label": "Heading font", "default": "ibm_plex_sans_n5" },
+    { "type": "font_picker", "id": "body_font", "label": "Form font", "default": "ibm_plex_sans_n4" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 20, "max": 64, "step": 2, "unit": "px", "default": 42 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Mobile heading size", "min": 18, "max": 48, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "subheading_size", "label": "Subheading size", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "label_size", "label": "Label size", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "input_size", "label": "Input size", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "button_size", "label": "Button text size", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 15 },
+    { "type": "header", "content": "Layout and spacing" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_left", "label": "Left padding", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_right", "label": "Right padding", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "container_radius", "label": "Container radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 8 },
+    { "type": "header", "content": "Colors and style" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#F5F1EA" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#282828" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#68452F" },
+    { "type": "color", "id": "input_background", "label": "Field background", "default": "#FFFFFF" },
+    { "type": "color", "id": "input_border_color", "label": "Field border", "default": "#777777" },
+    { "type": "range", "id": "input_radius", "label": "Field radius", "min": 0, "max": 20, "step": 2, "unit": "px", "default": 4 },
+    { "type": "color", "id": "button_color", "label": "Button background", "default": "#282828" },
+    { "type": "color", "id": "button_text_color", "label": "Button text", "default": "#FFFFFF" },
+    { "type": "color", "id": "button_hover_color", "label": "Hover background", "default": "#68452F" },
+    { "type": "color", "id": "button_hover_text_color", "label": "Hover text", "default": "#FFFFFF" },
+    { "type": "range", "id": "button_radius", "label": "Button radius", "min": 0, "max": 30, "step": 2, "unit": "px", "default": 4 },
+    { "type": "color", "id": "success_color", "label": "Success message", "default": "#14532D" },
+    { "type": "color", "id": "error_color", "label": "Error message", "default": "#9B1C1C" }
+  ],
+  "presets": [{ "name": "Contact form panel" }],
+  "tag": null,
+  "class": "contact-form-panel"
+}
+{% endschema %}

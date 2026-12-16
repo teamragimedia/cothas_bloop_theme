@@ -1,0 +1,714 @@
+
+{% doc %}
+  @prompt
+    One section with 2 columns and a complete-width option. Left column is a rounded image
+    with a badge image overlapping its right edge (vertically centered). Right column is
+    vertically centered content. Fonts, sizes, colors, spacing and badge position
+    (separately for desktop and mobile) are all customizable.
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign text_column_percent = 100 | minus: block.settings.image_column_percent %}
+
+{% style %}
+  {{ block.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ block.settings.body_font | font_face: font_display: 'swap' }}
+
+  .ai-feature-split-{{ ai_gen_id }} {
+    display: block;
+    box-sizing: border-box;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding:
+      {{ block.settings.section_padding_top }}px
+      {{ block.settings.section_padding_x }}px
+      {{ block.settings.section_padding_bottom }}px;
+    color: {{ block.settings.text_color }};
+    background: {{ block.settings.background_color }};
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__layout {
+    display: grid;
+    grid-template-columns: minmax(0, {{ block.settings.image_column_percent }}fr) minmax(0, {{ text_column_percent }}fr);
+    column-gap: {{ block.settings.column_gap }}px;
+    align-items: center;
+    width: 100%;
+  }
+
+  /* ---------- Image column ---------- */
+  .ai-feature-split-{{ ai_gen_id }}__visual {
+    position: relative;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__media {
+    position: relative;
+    width: 100%;
+    height: {{ block.settings.image_height }}px;
+    border-radius: {{ block.settings.image_radius }}px;
+    overflow: hidden;
+    background: #eee9e2;
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: {{ block.settings.image_focus }};
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__placeholder svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: #746b62;
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__empty {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    color: #282828;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  /* ---------- Badge (desktop) ---------- */
+  .ai-feature-split-{{ ai_gen_id }}__badge {
+    position: absolute;
+    z-index: 2;
+    width: {{ block.settings.badge_width }}px;
+    max-width: 60%;
+    top: {{ block.settings.badge_top }}%;
+    left: {{ block.settings.badge_left }}%;
+    transform: translate(-50%, -50%);
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__badge img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* ---------- Content column ---------- */
+  .ai-feature-split-{{ ai_gen_id }}__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: {{ block.settings.content_alignment }};
+    min-width: 0;
+    max-width: {{ block.settings.content_max_width }}px;
+    text-align: {% if block.settings.content_alignment == 'center' %}center{% elsif block.settings.content_alignment == 'flex-end' %}right{% else %}left{% endif %};
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__eyebrow {
+    margin: 0 0 12px;
+    color: {{ block.settings.accent_color }};
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+    font-size: {{ block.settings.eyebrow_size }}px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__title {
+    margin: 0 0 16px;
+    color: {{ block.settings.heading_color }};
+    font-family: {{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }};
+    font-size: {{ block.settings.heading_size }}px;
+    line-height: 1.15;
+    font-weight: {{ block.settings.heading_font.weight }};
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__description {
+    width: 100%;
+    color: {{ block.settings.text_color }};
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+    font-weight: {{ block.settings.body_font.weight }};
+    font-size: {{ block.settings.body_size }}px;
+    line-height: {{ block.settings.body_line_height }};
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__description p {
+    margin: 0 0 1em;
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__description p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__link {
+    display: inline-flex;
+    margin-top: 24px;
+    padding: 12px 22px;
+    align-items: center;
+    justify-content: center;
+    background: {{ block.settings.button_color }};
+    color: {{ block.settings.button_text_color }};
+    text-decoration: none;
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+    font-size: {{ block.settings.button_size }}px;
+    border-radius: {{ block.settings.button_radius }}px;
+  }
+
+  .ai-feature-split-{{ ai_gen_id }}__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* ---------- Mobile ---------- */
+  @media screen and (max-width: 749px) {
+    .ai-feature-split-{{ ai_gen_id }} {
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      padding:
+        {{ block.settings.mobile_padding_top }}px
+        {{ block.settings.mobile_padding_x }}px
+        {{ block.settings.mobile_padding_bottom }}px;
+      overflow-x: clip;
+    }
+
+    .ai-feature-split-{{ ai_gen_id }}__layout {
+      grid-template-columns: 1fr;
+      row-gap: {{ block.settings.mobile_gap }}px;
+    }
+
+    .ai-feature-split-{{ ai_gen_id }}__media {
+      height: {{ block.settings.mobile_image_height }}px;
+    }
+
+    /* Badge (mobile) */
+    .ai-feature-split-{{ ai_gen_id }}__badge {
+      width: {{ block.settings.mobile_badge_width }}px;
+      top: {{ block.settings.mobile_badge_top }}%;
+      left: {{ block.settings.mobile_badge_left }}%;
+    }
+
+    .ai-feature-split-{{ ai_gen_id }}__copy {
+      max-width: 100%;
+    }
+
+    .ai-feature-split-{{ ai_gen_id }}__title {
+      font-size: {{ block.settings.mobile_heading_size }}px;
+    }
+
+    .ai-feature-split-{{ ai_gen_id }}__description {
+      font-size: {{ block.settings.mobile_body_size }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-feature-split-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-feature-split-{{ ai_gen_id }}__layout">
+
+    <div class="ai-feature-split-{{ ai_gen_id }}__visual">
+      <div class="ai-feature-split-{{ ai_gen_id }}__media">
+        {% if block.settings.main_image != blank %}
+          <img
+            class="ai-feature-split-{{ ai_gen_id }}__image"
+            src="{{ block.settings.main_image | image_url: width: 1600 }}"
+            alt="{{ block.settings.main_image.alt | escape }}"
+            loading="lazy"
+            width="{{ block.settings.main_image.width }}"
+            height="{{ block.settings.main_image.height }}"
+          >
+        {% else %}
+          <div class="ai-feature-split-{{ ai_gen_id }}__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+            <span class="ai-feature-split-{{ ai_gen_id }}__empty">Add the main image in block settings</span>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if block.settings.badge_image != blank %}
+        <div class="ai-feature-split-{{ ai_gen_id }}__badge">
+          <img
+            src="{{ block.settings.badge_image | image_url: width: 600 }}"
+            alt="{{ block.settings.badge_image.alt | escape }}"
+            loading="lazy"
+            width="{{ block.settings.badge_image.width }}"
+            height="{{ block.settings.badge_image.height }}"
+          >
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-feature-split-{{ ai_gen_id }}__copy">
+      {% if block.settings.eyebrow != blank %}
+        <p class="ai-feature-split-{{ ai_gen_id }}__eyebrow">
+          {{ block.settings.eyebrow | escape }}
+        </p>
+      {% endif %}
+
+      {% if block.settings.heading != blank %}
+        <h2 class="ai-feature-split-{{ ai_gen_id }}__title">
+          {{ block.settings.heading | escape }}
+        </h2>
+      {% endif %}
+
+      {% if block.settings.description != blank %}
+        <div class="ai-feature-split-{{ ai_gen_id }}__description">
+          {{ block.settings.description }}
+        </div>
+      {% endif %}
+
+      {% if block.settings.button_label != blank and block.settings.button_link != blank %}
+        <a class="ai-feature-split-{{ ai_gen_id }}__link" href="{{ block.settings.button_link }}">
+          {{ block.settings.button_label | escape }}
+        </a>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image and content split",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "Main image"
+    },
+    {
+      "type": "select",
+      "id": "image_focus",
+      "label": "Image focus (which part stays visible when cropped)",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Desktop image height",
+      "min": 250,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "label": "Mobile image height",
+      "min": 180,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 260
+    },
+
+    {
+      "type": "header",
+      "content": "Badge - desktop"
+    },
+    {
+      "type": "image_picker",
+      "id": "badge_image",
+      "label": "Overlay badge image"
+    },
+    {
+      "type": "range",
+      "id": "badge_width",
+      "label": "Desktop badge width",
+      "min": 40,
+      "max": 320,
+      "step": 10,
+      "unit": "px",
+      "default": 160
+    },
+    {
+      "type": "range",
+      "id": "badge_top",
+      "label": "Desktop badge vertical position (0 = top, 100 = bottom)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "badge_left",
+      "label": "Desktop badge horizontal position (100 = right edge)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100
+    },
+
+    {
+      "type": "header",
+      "content": "Badge - mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_badge_width",
+      "label": "Mobile badge width",
+      "min": 40,
+      "max": 240,
+      "step": 10,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "mobile_badge_top",
+      "label": "Mobile badge vertical position (0 = top, 100 = bottom)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "mobile_badge_left",
+      "label": "Mobile badge horizontal position (100 = right edge)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 88
+    },
+
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>A cutting edge coffee manufacturing facility developed in Europe, its own sophisticated in-house lab and USFDA certification all grant Cothas Coffee the ability to conquer international standards with tasteful ease.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content max width",
+      "min": 240,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "ibm_plex_sans_n5"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "ibm_plex_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Desktop body size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_size",
+      "label": "Mobile body size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "body_line_height",
+      "label": "Body line height",
+      "min": 1.2,
+      "max": 2.4,
+      "step": 0.1,
+      "default": 1.8
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button text size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+
+    {
+      "type": "header",
+      "content": "Layout and width"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width (100% = complete width)",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "image_column_percent",
+      "label": "Image column share",
+      "min": 30,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Gap between columns",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "section_padding_x",
+      "label": "Desktop side padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Desktop top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Desktop bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_x",
+      "label": "Mobile side padding",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_gap",
+      "label": "Mobile gap between image and text",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#FBF5ED"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#6F625A"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#4A2C1D"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Eyebrow accent",
+      "default": "#6B402A"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button background",
+      "default": "#282828"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image and content split"
+    }
+  ],
+  "tag": null,
+  "class": "image-content-split"
+}
+{% endschema %}

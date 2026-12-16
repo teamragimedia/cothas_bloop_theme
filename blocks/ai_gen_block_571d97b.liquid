@@ -1,0 +1,438 @@
+{% doc %}
+  @prompt
+    Mobile reference layout: heading at the top, background image visible
+    in the middle without stretching, and a full-width paragraph panel below.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  {{ block.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ block.settings.body_font | font_face: font_display: 'swap' }}
+
+  .ai-image-copy-{{ ai_gen_id }} {
+    display: block;
+    box-sizing: border-box;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    min-height: {{ block.settings.section_height }}px;
+    padding: {{ block.settings.vertical_padding }}px 24px;
+    color: {{ block.settings.text_color }};
+    background-color: {{ block.settings.background_color }};
+
+    {% if block.settings.background_image != blank %}
+      background-image:
+        linear-gradient(
+          rgba(0,0,0,{{ block.settings.overlay_opacity | divided_by: 100.0 }}),
+          rgba(0,0,0,{{ block.settings.overlay_opacity | divided_by: 100.0 }})
+        ),
+        url('{{ block.settings.background_image | image_url: width: 2400 }}');
+
+      background-size: {{ block.settings.desktop_image_size }};
+      background-position: {{ block.settings.desktop_image_position }};
+      background-repeat: no-repeat;
+    {% endif %}
+  }
+
+  .ai-image-copy-{{ ai_gen_id }}__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    width: 100%;
+    min-height: calc(
+      {{ block.settings.section_height }}px -
+      ({{ block.settings.vertical_padding }}px * 2)
+    );
+    margin: 0 auto;
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-image-copy-{{ ai_gen_id }}__heading {
+    color: inherit;
+    font-family: {{ block.settings.heading_font.family }},
+      {{ block.settings.heading_font.fallback_families }};
+    font-weight: {{ block.settings.heading_font.weight }};
+    font-size: {{ block.settings.heading_size }}px;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .ai-image-copy-{{ ai_gen_id }}__heading-line {
+    display: block;
+  }
+
+  /* Map slot: hidden on desktop (the section background is used there) */
+  .ai-image-copy-{{ ai_gen_id }}__map {
+    display: none;
+  }
+
+  .ai-image-copy-{{ ai_gen_id }}__body {
+    width: 100%;
+    margin: 0;
+    padding: {{ block.settings.paragraph_padding }}px;
+    box-sizing: border-box;
+    border-radius: {{ block.settings.paragraph_radius }}px;
+    background: {{ block.settings.paragraph_background }};
+    color: {{ block.settings.paragraph_text_color }};
+    font-family: {{ block.settings.body_font.family }},
+      {{ block.settings.body_font.fallback_families }};
+    font-weight: {{ block.settings.body_font.weight }};
+    font-size: {{ block.settings.body_size }}px;
+    line-height: 1.65;
+  }
+
+  .ai-image-copy-{{ ai_gen_id }}__body p {
+    margin: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+
+    .ai-image-copy-{{ ai_gen_id }} {
+      width: 100%;
+      min-height: 0;
+      padding: {{ block.settings.mobile_padding }}px 18px;
+      background-image: none;
+    }
+
+    .ai-image-copy-{{ ai_gen_id }}__inner {
+      min-height: 0;
+      gap: {{ block.settings.mobile_content_gap }}px;
+      justify-content: flex-start;
+    }
+
+    .ai-image-copy-{{ ai_gen_id }}__heading {
+      font-size: {{ block.settings.mobile_heading_size }}px;
+      line-height: 1.12;
+      text-align: center;
+    }
+
+    {% if block.settings.background_image != blank %}
+      .ai-image-copy-{{ ai_gen_id }}__map {
+        display: block;
+        width: 100%;
+        aspect-ratio: {{ block.settings.background_image.aspect_ratio }};
+        background-image:
+          linear-gradient(
+            rgba(0,0,0,{{ block.settings.overlay_opacity | divided_by: 100.0 }}),
+            rgba(0,0,0,{{ block.settings.overlay_opacity | divided_by: 100.0 }})
+          ),
+          url('{{ block.settings.background_image | image_url: width: 1200 }}');
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+    {% endif %}
+
+    .ai-image-copy-{{ ai_gen_id }}__body {
+      width: 100%;
+      padding: {{ block.settings.mobile_paragraph_padding }}px;
+      font-size: {{ block.settings.mobile_body_size }}px;
+      line-height: 1.65;
+      text-align: left;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-image-copy-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-image-copy-{{ ai_gen_id }}__inner">
+
+    {% if block.settings.heading_line_one != blank or block.settings.heading_line_two != blank %}
+      <h2 class="ai-image-copy-{{ ai_gen_id }}__heading">
+
+        {% if block.settings.heading_line_one != blank %}
+          <span class="ai-image-copy-{{ ai_gen_id }}__heading-line">
+            {{ block.settings.heading_line_one | escape }}
+          </span>
+        {% endif %}
+
+        {% if block.settings.heading_line_two != blank %}
+          <span class="ai-image-copy-{{ ai_gen_id }}__heading-line">
+            {{ block.settings.heading_line_two | escape }}
+          </span>
+        {% endif %}
+
+      </h2>
+    {% endif %}
+
+    {% if block.settings.background_image != blank %}
+      <div class="ai-image-copy-{{ ai_gen_id }}__map" aria-hidden="true"></div>
+    {% endif %}
+
+    {% if block.settings.paragraph != blank %}
+      <div class="ai-image-copy-{{ ai_gen_id }}__body">
+        {{ block.settings.paragraph }}
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Image background text",
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_one",
+      "label": "Heading line one",
+      "default": "Good coffee"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_two",
+      "label": "Heading line two",
+      "default": "knows no boundaries"
+    },
+    {
+      "type": "richtext",
+      "id": "paragraph",
+      "label": "Paragraph",
+      "default": "<p>Add your supporting paragraph here.</p>"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Desktop text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+
+    {
+      "type": "header",
+      "content": "Background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Fallback background",
+      "default": "#FBF5ED"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading color",
+      "default": "#6B3D2A"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image overlay",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_size",
+      "label": "Desktop image sizing",
+      "options": [
+        { "value": "cover", "label": "Fill section" },
+        { "value": "contain", "label": "Show full image" },
+        { "value": "100% 100%", "label": "Stretch to section" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_position",
+      "label": "Desktop image position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+
+    {
+      "type": "header",
+      "content": "Paragraph panel"
+    },
+    {
+      "type": "color",
+      "id": "paragraph_background",
+      "label": "Paragraph background",
+      "default": "#FBF3E9"
+    },
+    {
+      "type": "color",
+      "id": "paragraph_text_color",
+      "label": "Paragraph text color",
+      "default": "#542B19"
+    },
+    {
+      "type": "range",
+      "id": "paragraph_padding",
+      "label": "Desktop paragraph padding",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_paragraph_padding",
+      "label": "Mobile paragraph padding",
+      "min": 8,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "paragraph_radius",
+      "label": "Paragraph corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "ibm_plex_sans_n5"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Paragraph font",
+      "default": "ibm_plex_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 20,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 22,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Desktop paragraph size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_size",
+      "label": "Mobile paragraph size",
+      "min": 13,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+
+    {
+      "type": "header",
+      "content": "Desktop sizing"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "label": "Desktop section height",
+      "min": 300,
+      "max": 900,
+      "step": 50,
+      "unit": "px",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "vertical_padding",
+      "label": "Desktop vertical padding",
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+
+    {
+      "type": "header",
+      "content": "Mobile sizing and spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding",
+      "label": "Mobile section padding",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_content_gap",
+      "label": "Mobile spacing between heading, map and paragraph",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    }
+
+  ],
+  "presets": [
+    {
+      "name": "Image background text"
+    }
+  ],
+  "tag": null,
+  "class": "image-background-text-block"
+}
+{% endschema %}

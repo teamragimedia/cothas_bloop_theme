@@ -1,0 +1,553 @@
+{% doc %}
+  Three Feature Columns
+  Editable typography, background, colors, icons, images and responsive layout.
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+
+  {{ block.settings.global_font | font_face: font_display: 'swap' }}
+
+  .ai-feature-{{ ai_gen_id }} {
+    display: block;
+    box-sizing: border-box;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding: {{ block.settings.padding }}px;
+    color: {{ block.settings.text_color }};
+    background-color: {{ block.settings.background_color }};
+    border-radius: {{ block.settings.corner_radius }}px;
+
+    font-family: {{ block.settings.global_font.family }}, {{ block.settings.global_font.fallback_families }};
+    font-weight: {{ block.settings.global_font.weight }};
+    font-style: {{ block.settings.global_font.style }};
+
+    {% if block.settings.background_image != blank %}
+      background-image: url('{{ block.settings.background_image | image_url: width: 2000 }}');
+      background-size: {{ block.settings.background_size }};
+      background-position: center;
+      background-repeat: no-repeat;
+    {% endif %}
+  }
+
+  .ai-feature-{{ ai_gen_id }} *,
+  .ai-feature-{{ ai_gen_id }} *::before,
+  .ai-feature-{{ ai_gen_id }} *::after {
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__intro {
+    max-width: 760px;
+    margin: 0 auto 36px;
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-feature-{{ ai_gen_id }}__eyebrow {
+    margin: 0 0 10px;
+    color: {{ block.settings.accent_color }};
+    font-size: {{ block.settings.subheading_size }}px;
+    letter-spacing: .08em;
+    line-height: 1.4;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__title {
+    margin: 0;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.heading_size }}px;
+    line-height: 1.15;
+    font-weight: inherit;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: {{ block.settings.column_gap }}px;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__item {
+    min-width: 0;
+    padding: 24px;
+    background: {{ block.settings.card_background }};
+    border-radius: {{ block.settings.corner_radius }}px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__icon {
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    margin-bottom: 18px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__icon-placeholder {
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    margin-bottom: 18px;
+    color: {{ block.settings.accent_color }};
+  }
+
+  .ai-feature-{{ ai_gen_id }}__icon-placeholder svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__item-title {
+    margin: 0 0 10px;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.item_heading_size }}px;
+    line-height: 1.25;
+    font-weight: inherit;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__description {
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.body_size }}px;
+    line-height: 1.6;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__description p {
+    margin: 0;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__image,
+  .ai-feature-{{ ai_gen_id }}__image-placeholder {
+    display: block;
+    width: {{ block.settings.image_size }}px;
+    height: {{ block.settings.image_size }}px;
+    margin: 20px 0 0 auto;
+    object-fit: contain;
+    border-radius: {{ block.settings.corner_radius }}px;
+  }
+
+  .ai-feature-{{ ai_gen_id }}__image-placeholder {
+    background: rgba(0, 0, 0, .06);
+  }
+
+  .ai-feature-{{ ai_gen_id }}__image-placeholder svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-feature-{{ ai_gen_id }} {
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      padding: {{ block.settings.mobile_padding }}px;
+    }
+
+    .ai-feature-{{ ai_gen_id }}__intro {
+      margin-bottom: 24px;
+    }
+
+    .ai-feature-{{ ai_gen_id }}__title {
+      font-size: {{ block.settings.mobile_heading_size }}px;
+    }
+
+    .ai-feature-{{ ai_gen_id }}__grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .ai-feature-{{ ai_gen_id }}__item {
+      padding: 20px;
+    }
+
+    .ai-feature-{{ ai_gen_id }}__image,
+    .ai-feature-{{ ai_gen_id }}__image-placeholder {
+      width: {{ block.settings.mobile_image_size }}px;
+      height: {{ block.settings.mobile_image_size }}px;
+    }
+  }
+
+{% endstyle %}
+
+<div class="ai-feature-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+
+  {% if block.settings.subheading != blank or block.settings.heading != blank %}
+    <div class="ai-feature-{{ ai_gen_id }}__intro">
+
+      {% if block.settings.subheading != blank %}
+        <p class="ai-feature-{{ ai_gen_id }}__eyebrow">
+          {{ block.settings.subheading | escape }}
+        </p>
+      {% endif %}
+
+      {% if block.settings.heading != blank %}
+        <h2 class="ai-feature-{{ ai_gen_id }}__title">
+          {{ block.settings.heading | escape }}
+        </h2>
+      {% endif %}
+
+    </div>
+  {% endif %}
+
+  <div class="ai-feature-{{ ai_gen_id }}__grid">
+
+    {% for i in (1..3) %}
+
+      {% liquid
+        assign icon_key = 'icon_' | append: i
+        assign title_key = 'item_heading_' | append: i
+        assign description_key = 'description_' | append: i
+        assign image_key = 'image_' | append: i
+
+        assign item_icon = block.settings[icon_key]
+        assign item_title = block.settings[title_key]
+        assign item_description = block.settings[description_key]
+        assign item_image = block.settings[image_key]
+      %}
+
+      <article class="ai-feature-{{ ai_gen_id }}__item">
+
+        {% if item_icon != blank %}
+          <img
+            class="ai-feature-{{ ai_gen_id }}__icon"
+            src="{{ item_icon | image_url: width: 200 }}"
+            alt="{{ item_icon.alt | escape }}"
+            loading="lazy"
+            width="{{ item_icon.width }}"
+            height="{{ item_icon.height }}"
+          >
+        {% else %}
+          <div class="ai-feature-{{ ai_gen_id }}__icon-placeholder" aria-hidden="true">
+            {{ 'image' | placeholder_svg_tag }}
+          </div>
+        {% endif %}
+
+        {% if item_title != blank %}
+          <h3 class="ai-feature-{{ ai_gen_id }}__item-title">
+            {{ item_title | escape }}
+          </h3>
+        {% endif %}
+
+        {% if item_description != blank %}
+          <div class="ai-feature-{{ ai_gen_id }}__description">
+            {{ item_description }}
+          </div>
+        {% endif %}
+
+        {% if item_image != blank %}
+          <img
+            class="ai-feature-{{ ai_gen_id }}__image"
+            src="{{ item_image | image_url: width: 500 }}"
+            alt="{{ item_image.alt | escape }}"
+            loading="lazy"
+            width="{{ item_image.width }}"
+            height="{{ item_image.height }}"
+          >
+        {% endif %}
+
+      </article>
+
+    {% endfor %}
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Three feature columns",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "global_font",
+      "label": "Choose font family",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "THE ADVANTAGE"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main heading",
+      "default": "What You're Actually Signing Up For: Certainty"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Column one"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_1",
+      "label": "Icon"
+    },
+    {
+      "type": "text",
+      "id": "item_heading_1",
+      "label": "Heading",
+      "default": "Consistent Quality"
+    },
+    {
+      "type": "richtext",
+      "id": "description_1",
+      "label": "Paragraph",
+      "default": "<p>The same roast profile, batch after batch — the same standard trusted by 500+ cafés across India before it ever reaches your counter.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Bottom image"
+    },
+    {
+      "type": "header",
+      "content": "Column two"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_2",
+      "label": "Icon"
+    },
+    {
+      "type": "text",
+      "id": "item_heading_2",
+      "label": "Heading",
+      "default": "Consistent Supply"
+    },
+    {
+      "type": "richtext",
+      "id": "description_2",
+      "label": "Paragraph",
+      "default": "<p>Strong grower partnerships mean your order survives a weak season, even if your last supplier didn't.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Bottom image"
+    },
+    {
+      "type": "header",
+      "content": "Column three"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_3",
+      "label": "Icon"
+    },
+    {
+      "type": "text",
+      "id": "item_heading_3",
+      "label": "Heading",
+      "default": "Consistent Rates"
+    },
+    {
+      "type": "richtext",
+      "id": "description_3",
+      "label": "Paragraph",
+      "default": "<p>One rate, locked for the year. Put it in your costing sheet once and stop revisiting it every quarter.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "Bottom image"
+    },
+    {
+      "type": "header",
+      "content": "Background and colors"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "select",
+      "id": "background_size",
+      "label": "Background image fit",
+      "options": [
+        { "value": "cover", "label": "Cover" },
+        { "value": "contain", "label": "Fit" },
+        { "value": "100% 100%", "label": "Fill" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#F3EEE7"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Column background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#282828"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#A66A24"
+    },
+    {
+      "type": "header",
+      "content": "Sizing and layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Desktop padding",
+      "min": 10,
+      "max": 160,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding",
+      "label": "Mobile padding",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Main heading size",
+      "min": 24,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 20,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Subheading size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "item_heading_size",
+      "label": "Column heading size",
+      "min": 16,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Paragraph size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 24,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "image_size",
+      "label": "Desktop image size",
+      "min": 40,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_size",
+      "label": "Mobile image size",
+      "min": 40,
+      "max": 120,
+      "step": 10,
+      "unit": "px",
+      "default": 70
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,334 @@
+{% doc %}
+  Write a Review block - simplified settings, original minimal design
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign review_form_id = 'WriteReviewForm-' | append: ai_gen_id %}
+
+{% style %}
+  {{ settings.type_body_font | font_face: font_display: 'swap' }}
+  {{ settings.type_header_font | font_face: font_display: 'swap' }}
+
+  .review-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    color: #713719;
+  }
+
+  .review-{{ ai_gen_id }}__subheading {
+    margin: 0 0 2px;
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    font-style: {{ settings.type_body_font.style }};
+    font-weight: 400;
+    font-size: 10px;
+    line-height: 1.3;
+    letter-spacing: 1px;
+    color: #8A8179;
+    text-transform: uppercase;
+  }
+
+  .review-{{ ai_gen_id }}__heading {
+    margin: 0 0 14px;
+    font-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+    font-style: {{ settings.type_header_font.style }};
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: #713719;
+  }
+
+  .review-{{ ai_gen_id }}__form {
+    width: 100%;
+  }
+
+  .review-{{ ai_gen_id }}__email,
+  .review-{{ ai_gen_id }}__textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 14px;
+    padding: 10px;
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    font-style: {{ settings.type_body_font.style }};
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #713719;
+    background: #FFFCF9;
+    border: 1px solid #EBDCCB;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .25s ease, box-shadow .25s ease;
+  }
+
+  .review-{{ ai_gen_id }}__textarea {
+    min-height: 54px;
+    resize: vertical;
+  }
+
+  .review-{{ ai_gen_id }}__email::placeholder,
+  .review-{{ ai_gen_id }}__textarea::placeholder {
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    font-style: {{ settings.type_body_font.style }};
+    font-weight: 400;
+    color: #A59A90;
+    opacity: 1;
+  }
+
+  .review-{{ ai_gen_id }}__email:focus,
+  .review-{{ ai_gen_id }}__textarea:focus {
+    border-color: #713719;
+    box-shadow: 0 0 0 1px #713719;
+  }
+
+  .review-{{ ai_gen_id }}__button-wrap {
+    display: flex;
+    justify-content: {{ block.settings.button_alignment }};
+  }
+
+  .review-{{ ai_gen_id }}__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    font-style: {{ settings.type_body_font.style }};
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: 0;
+    line-height: 1.2;
+    color: #FFFFFF;
+    background-color: #713719;
+    border: 1px solid #713719;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    cursor: pointer;
+    text-align: center;
+    transition: all .3s ease;
+  }
+
+  .review-{{ ai_gen_id }}__button:hover {
+    color: {{ block.settings.button_hover_text_color }};
+    background-color: {{ block.settings.button_hover_background }};
+    border-color: {{ block.settings.button_hover_background }};
+  }
+
+  .review-{{ ai_gen_id }}__success {
+    margin: 0;
+    padding: 14px;
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    font-size: 13px;
+    line-height: 1.5;
+    color: #285B35;
+    background: #F0F8F1;
+    border: 1px solid #C9E5CD;
+    border-radius: 8px;
+  }
+
+  .review-{{ ai_gen_id }}__errors {
+    margin-bottom: 14px;
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    color: #B00020;
+    font-size: 13px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .review-{{ ai_gen_id }}__subheading {
+      font-size: 9px;
+    }
+
+    .review-{{ ai_gen_id }}__heading {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .review-{{ ai_gen_id }}__email,
+    .review-{{ ai_gen_id }}__textarea {
+      font-size: 11px;
+      padding: 10px;
+    }
+
+    .review-{{ ai_gen_id }}__textarea {
+      min-height: 54px;
+    }
+
+    .review-{{ ai_gen_id }}__button {
+      font-size: 12px;
+      padding: 10px 20px;
+    }
+  }
+{% endstyle %}
+
+<div class="review-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.subheading != blank %}
+    <p class="review-{{ ai_gen_id }}__subheading">
+      {{ block.settings.subheading | escape }}
+    </p>
+  {% endif %}
+
+  {% if block.settings.heading != blank %}
+    <h2 class="review-{{ ai_gen_id }}__heading">
+      {{ block.settings.heading | escape }}
+    </h2>
+  {% endif %}
+
+  {% form 'contact', id: review_form_id %}
+    {% if form.posted_successfully? %}
+      <div class="review-{{ ai_gen_id }}__success">
+        Thank you. Your message has been sent.
+      </div>
+    {% else %}
+      {% if form.errors %}
+        <div class="review-{{ ai_gen_id }}__errors">
+          {{ form.errors | default_errors }}
+        </div>
+      {% endif %}
+
+      <div class="review-{{ ai_gen_id }}__form">
+        {% if customer != blank %}
+          <input
+            type="hidden"
+            name="contact[email]"
+            value="{{ customer.email }}"
+          >
+        {% else %}
+          <input
+            type="email"
+            name="contact[email]"
+            class="review-{{ ai_gen_id }}__email"
+            placeholder="Your email"
+            autocomplete="email"
+            required
+          >
+        {% endif %}
+
+        <textarea
+          id="ReviewMessage-{{ ai_gen_id }}"
+          class="review-{{ ai_gen_id }}__textarea"
+          name="contact[body]"
+          placeholder="{{ block.settings.message_placeholder | escape }}"
+          required
+        ></textarea>
+
+        <input
+          type="hidden"
+          name="contact[subject]"
+          value="Product Review - {{ product.title | escape }}"
+        >
+
+        <input
+          type="hidden"
+          name="contact[Product]"
+          value="{{ product.title | escape }}"
+        >
+
+        <input
+          type="hidden"
+          name="contact[Product URL]"
+          value="{{ shop.url }}{{ product.url }}"
+        >
+
+        <input
+          type="hidden"
+          name="contact[Customer]"
+          value="{{ customer.name | default: 'Guest customer' | escape }}"
+        >
+
+        <div class="review-{{ ai_gen_id }}__button-wrap">
+          <button
+            type="submit"
+            class="review-{{ ai_gen_id }}__button"
+          >
+            {{ block.settings.button_text | escape }}
+          </button>
+        </div>
+      </div>
+    {% endif %}
+  {% endform %}
+</div>
+
+{% schema %}
+{
+  "name": "Write a review",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "WHAT YOU SAY"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Write a Review"
+    },
+    {
+      "type": "text",
+      "id": "message_placeholder",
+      "label": "Message placeholder",
+      "default": "Message"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Submit"
+    },
+    {
+      "type": "select",
+      "id": "button_alignment",
+      "label": "Button alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Button hover background",
+      "default": "#4B2612"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Button hover text",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Write a review"
+    }
+  ]
+}
+{% endschema %}

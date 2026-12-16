@@ -1,0 +1,829 @@
+{% doc %}
+  @prompt
+    Collection showcase: centered eyebrow with lines on both sides, large heading, intro text,
+    then 4 columns (product image, name, description, button). Whole section has a background
+    image with overlay. Every font, size, color, spacing and button style is customizable
+    for desktop and mobile. Includes premium scroll, hover and parallax animations.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign overlay_alpha = block.settings.overlay_opacity | divided_by: 100.0 %}
+{% assign m_dist = block.settings.reveal_distance | times: 0.6 | round %}
+
+{% style %}
+  {{ block.settings.eyebrow_font | font_face: font_display: 'swap' }}
+  {{ block.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ block.settings.intro_font | font_face: font_display: 'swap' }}
+  {{ block.settings.card_title_font | font_face: font_display: 'swap' }}
+  {{ block.settings.card_text_font | font_face: font_display: 'swap' }}
+  {{ block.settings.button_font | font_face: font_display: 'swap' }}
+
+  /* ---------- Section ---------- */
+  .ai-collection-{{ ai_gen_id }} {
+    --ac-dist: {{ block.settings.reveal_distance }}px;
+    --ac-speed: {{ block.settings.animation_speed }};
+    --ac-ease: cubic-bezier(.16, 1, .3, 1);
+    position: relative;
+    isolation: isolate;
+    display: block;
+    overflow: hidden;
+    box-sizing: border-box;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: {{ block.settings.padding_top }}px {{ block.settings.side_padding }}px {{ block.settings.padding_bottom }}px;
+    background-color: {{ block.settings.background_color }};
+    text-align: center;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__background,
+  .ai-collection-{{ ai_gen_id }}__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__background {
+    display: block;
+    object-fit: {{ block.settings.bg_fit }};
+    object-position: {{ block.settings.bg_position }};
+  }
+
+  .ai-collection-{{ ai_gen_id }}__overlay {
+    background: {{ block.settings.overlay_color | color_modify: 'alpha', overlay_alpha }};
+  }
+
+  .ai-collection-{{ ai_gen_id }}__inner {
+    width: 100%;
+    max-width: {{ block.settings.inner_max_width }}px;
+    margin: 0 auto;
+  }
+
+  /* ---------- Eyebrow ---------- */
+  .ai-collection-{{ ai_gen_id }}__eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: {{ block.settings.eyebrow_line_gap }}px;
+    margin: 0 0 {{ block.settings.eyebrow_gap }}px;
+    color: {{ block.settings.eyebrow_color }};
+    font-family: {{ block.settings.eyebrow_font.family }}, {{ block.settings.eyebrow_font.fallback_families }};
+    font-weight: {{ block.settings.eyebrow_font.weight }};
+    font-size: {{ block.settings.eyebrow_size }}px;
+    letter-spacing: {{ block.settings.eyebrow_spacing }}px;
+    text-transform: {{ block.settings.eyebrow_transform }};
+    line-height: 1.3;
+  }
+
+  {% if block.settings.show_eyebrow_lines %}
+    .ai-collection-{{ ai_gen_id }}__eyebrow::before,
+    .ai-collection-{{ ai_gen_id }}__eyebrow::after {
+      content: '';
+      display: block;
+      flex: 0 0 auto;
+      width: {{ block.settings.eyebrow_line_width }}px;
+      height: {{ block.settings.eyebrow_line_thickness }}px;
+      background: {{ block.settings.eyebrow_line_color }};
+    }
+  {% endif %}
+
+  /* ---------- Heading + intro ---------- */
+  .ai-collection-{{ ai_gen_id }}__heading {
+    margin: 0 auto {{ block.settings.heading_gap }}px;
+    color: {{ block.settings.heading_color }};
+    font-family: {{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }};
+    font-weight: {{ block.settings.heading_font.weight }};
+    font-size: {{ block.settings.heading_size }}px;
+    line-height: {{ block.settings.heading_line_height }};
+  }
+
+  .ai-collection-{{ ai_gen_id }}__intro {
+    max-width: {{ block.settings.intro_max_width }}px;
+    margin: 0 auto {{ block.settings.intro_gap }}px;
+    color: {{ block.settings.intro_color }};
+    font-family: {{ block.settings.intro_font.family }}, {{ block.settings.intro_font.fallback_families }};
+    font-weight: {{ block.settings.intro_font.weight }};
+    font-size: {{ block.settings.intro_size }}px;
+    line-height: 1.55;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__intro p { margin: 0; }
+
+  /* ---------- Grid + cards ---------- */
+  .ai-collection-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: {{ block.settings.row_gap }}px {{ block.settings.column_gap }}px;
+    align-items: stretch;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: {{ block.settings.card_padding }}px;
+    border-radius: {{ block.settings.card_radius }}px;
+    {% if block.settings.card_background != blank %}background: {{ block.settings.card_background }};{% endif %}
+  }
+
+  .ai-collection-{{ ai_gen_id }}__image-wrap {
+    width: {{ block.settings.product_image_width }}px;
+    max-width: 100%;
+    height: {{ block.settings.product_image_height }}px;
+    margin: 0 auto {{ block.settings.image_gap }}px;
+    overflow: hidden;
+    border-radius: {{ block.settings.image_radius }}px;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__image-wrap img,
+  .ai-collection-{{ ai_gen_id }}__image-wrap svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: {{ block.settings.image_fit }};
+    object-position: center bottom;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__placeholder { width: 100%; height: 100%; }
+  .ai-collection-{{ ai_gen_id }}__placeholder svg { color: {{ block.settings.card_title_color }}; opacity: .35; }
+
+  .ai-collection-{{ ai_gen_id }}__card-title {
+    margin: 0 0 {{ block.settings.title_gap }}px;
+    color: {{ block.settings.card_title_color }};
+    font-family: {{ block.settings.card_title_font.family }}, {{ block.settings.card_title_font.fallback_families }};
+    font-weight: {{ block.settings.card_title_font.weight }};
+    font-size: {{ block.settings.card_title_size }}px;
+    line-height: 1.2;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__card-text {
+    max-width: {{ block.settings.text_max_width }}px;
+    margin: 0 auto {{ block.settings.text_gap }}px;
+    color: {{ block.settings.card_text_color }};
+    font-family: {{ block.settings.card_text_font.family }}, {{ block.settings.card_text_font.fallback_families }};
+    font-weight: {{ block.settings.card_text_font.weight }};
+    font-size: {{ block.settings.card_text_size }}px;
+    line-height: 1.55;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__card-text p { margin: 0; }
+
+  /* ---------- Button ---------- */
+  .ai-collection-{{ ai_gen_id }}__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: auto;
+    padding: {{ block.settings.button_padding_y }}px {{ block.settings.button_padding_x }}px;
+    border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+    border-radius: {{ block.settings.button_radius }}px;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    font-family: {{ block.settings.button_font.family }}, {{ block.settings.button_font.fallback_families }};
+    font-weight: {{ block.settings.button_font.weight }};
+    font-size: {{ block.settings.button_size }}px;
+    letter-spacing: {{ block.settings.button_letter_spacing }}px;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+  }
+
+  .ai-collection-{{ ai_gen_id }}__button:hover {
+    background: {{ block.settings.button_hover_background }};
+    border-color: {{ block.settings.button_hover_border_color }};
+    color: {{ block.settings.button_hover_text }};
+  }
+
+  .ai-collection-{{ ai_gen_id }}__button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+  .ai-collection-{{ ai_gen_id }}__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---------- Tablet ---------- */
+  @media screen and (max-width: 989px) and (min-width: 750px) {
+    .ai-collection-{{ ai_gen_id }}__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* ---------- Mobile ---------- */
+  @media screen and (max-width: 749px) {
+    .ai-collection-{{ ai_gen_id }} {
+      --ac-dist: {{ m_dist }}px;
+      width: 100%;
+      padding: {{ block.settings.m_padding_top }}px {{ block.settings.m_side_padding }}px {{ block.settings.m_padding_bottom }}px;
+    }
+
+    .ai-collection-{{ ai_gen_id }}__background {
+      object-fit: {{ block.settings.m_bg_fit }};
+      object-position: {{ block.settings.m_bg_position }};
+    }
+
+    .ai-collection-{{ ai_gen_id }}__eyebrow {
+      gap: {{ block.settings.m_eyebrow_line_gap }}px;
+      font-size: {{ block.settings.m_eyebrow_size }}px;
+      letter-spacing: {{ block.settings.m_eyebrow_spacing }}px;
+    }
+
+    {% if block.settings.show_eyebrow_lines %}
+      .ai-collection-{{ ai_gen_id }}__eyebrow::before,
+      .ai-collection-{{ ai_gen_id }}__eyebrow::after { width: {{ block.settings.m_eyebrow_line_width }}px; }
+    {% endif %}
+
+    .ai-collection-{{ ai_gen_id }}__heading { font-size: {{ block.settings.m_heading_size }}px; }
+
+    .ai-collection-{{ ai_gen_id }}__intro {
+      font-size: {{ block.settings.m_intro_size }}px;
+      margin-bottom: {{ block.settings.m_intro_gap }}px;
+    }
+
+    .ai-collection-{{ ai_gen_id }}__grid {
+      grid-template-columns: repeat({{ block.settings.m_columns }}, minmax(0, 1fr));
+      gap: {{ block.settings.m_row_gap }}px {{ block.settings.m_column_gap }}px;
+    }
+
+    .ai-collection-{{ ai_gen_id }}__image-wrap { height: {{ block.settings.m_image_height }}px; }
+    .ai-collection-{{ ai_gen_id }}__card-title { font-size: {{ block.settings.m_card_title_size }}px; }
+    .ai-collection-{{ ai_gen_id }}__card-text { font-size: {{ block.settings.m_card_text_size }}px; }
+
+    .ai-collection-{{ ai_gen_id }}__button {
+      font-size: {{ block.settings.m_button_size }}px;
+      padding: {{ block.settings.m_button_padding_y }}px {{ block.settings.m_button_padding_x }}px;
+    }
+  }
+
+  /* =========================================================
+     PREMIUM ANIMATIONS
+     Only active when enabled in settings and when the visitor
+     has not asked for reduced motion.
+     ========================================================= */
+  @media (prefers-reduced-motion: no-preference) {
+
+    /* ---- Scroll reveal ---- */
+    .ai-collection-{{ ai_gen_id }}--anim [data-reveal] {
+      opacity: 0;
+      transform: translate3d(0, var(--ac-dist), 0);
+      filter: blur(8px);
+      transition:
+        opacity calc(1s * var(--ac-speed)) var(--ac-ease),
+        transform calc(1.2s * var(--ac-speed)) var(--ac-ease),
+        filter calc(1s * var(--ac-speed)) var(--ac-ease);
+      transition-delay: var(--d, 0ms);
+    }
+    .ai-collection-{{ ai_gen_id }}--anim [data-reveal="fade"] { transform: none; }
+    .ai-collection-{{ ai_gen_id }}--anim [data-reveal="rise"] { transform: translate3d(0, calc(var(--ac-dist) * 1.8), 0) scale(.94); }
+    .ai-collection-{{ ai_gen_id }}--anim [data-reveal="pop"] { transform: translate3d(0, calc(var(--ac-dist) * .6), 0) scale(.82); }
+    .ai-collection-{{ ai_gen_id }}--anim [data-reveal].is-in {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    /* ---- Heading, letter by letter ---- */
+    .ai-collection-{{ ai_gen_id }}--anim [data-reveal="split"] {
+      opacity: 0;
+      transform: none;
+      filter: none;
+      transition: none;
+    }
+    .ai-collection-{{ ai_gen_id }}--anim [data-reveal="split"].ac-split { opacity: 1; }
+    .ai-collection-{{ ai_gen_id }}--anim .ac-word { display: inline-block; white-space: nowrap; }
+    .ai-collection-{{ ai_gen_id }}--anim .ac-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translate3d(0, .55em, 0) rotate(4deg);
+      transform-origin: 50% 100%;
+      filter: blur(6px);
+      transition:
+        opacity calc(.9s * var(--ac-speed)) var(--ac-ease),
+        transform calc(1.1s * var(--ac-speed)) var(--ac-ease),
+        filter calc(.9s * var(--ac-speed)) var(--ac-ease);
+      transition-delay: calc(var(--i) * 38ms * var(--ac-speed) + 250ms);
+    }
+    .ai-collection-{{ ai_gen_id }}--anim .is-in .ac-char {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    /* ---- Eyebrow lines draw outward from the text ---- */
+    .ai-collection-{{ ai_gen_id }}--anim .ai-collection-{{ ai_gen_id }}__eyebrow::before,
+    .ai-collection-{{ ai_gen_id }}--anim .ai-collection-{{ ai_gen_id }}__eyebrow::after {
+      transform: scaleX(0);
+      transition: transform calc(1.2s * var(--ac-speed)) var(--ac-ease) calc(var(--d, 0ms) + 200ms);
+    }
+    .ai-collection-{{ ai_gen_id }}--anim .ai-collection-{{ ai_gen_id }}__eyebrow::before { transform-origin: right center; }
+    .ai-collection-{{ ai_gen_id }}--anim .ai-collection-{{ ai_gen_id }}__eyebrow::after { transform-origin: left center; }
+    .ai-collection-{{ ai_gen_id }}--anim .ai-collection-{{ ai_gen_id }}__eyebrow.is-in::before,
+    .ai-collection-{{ ai_gen_id }}--anim .ai-collection-{{ ai_gen_id }}__eyebrow.is-in::after { transform: scaleX(1); }
+
+    /* ---- Parallax background ---- */
+    .ai-collection-{{ ai_gen_id }}--parallax .ai-collection-{{ ai_gen_id }}__background {
+      transform: translate3d(0, var(--py, 0px), 0) scale(1.14);
+      will-change: transform;
+    }
+
+    /* ---- Image hover mode: let the lift and tilt show outside the box ---- */
+    .ai-collection-{{ ai_gen_id }}--hover .ai-collection-{{ ai_gen_id }}__image-wrap { overflow: visible; }
+    .ai-collection-{{ ai_gen_id }}--hover .ai-collection-{{ ai_gen_id }}__image-wrap img {
+      border-radius: {{ block.settings.image_radius }}px;
+      transform-origin: 50% 90%;
+      transition: transform .7s var(--ac-ease), filter .7s ease;
+      will-change: transform;
+    }
+  }
+
+  /* ---- Hover effects (mouse devices only) ---- */
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .ai-collection-{{ ai_gen_id }}--hover .ai-collection-{{ ai_gen_id }}__card:hover .ai-collection-{{ ai_gen_id }}__image-wrap img {
+      transform: perspective(900px) translate3d(0, -12px, 0) scale(1.06) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      filter: drop-shadow(0 22px 20px rgba(40, 18, 8, .28));
+    }
+
+    /* Button: lift plus a soft light sweep */
+    .ai-collection-{{ ai_gen_id }}--hover .ai-collection-{{ ai_gen_id }}__button {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transition:
+        background-color .25s ease,
+        color .25s ease,
+        border-color .25s ease,
+        transform .5s var(--ac-ease),
+        box-shadow .5s ease;
+    }
+    .ai-collection-{{ ai_gen_id }}--hover .ai-collection-{{ ai_gen_id }}__button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
+      transform: translateX(-130%);
+      transition: transform .9s var(--ac-ease);
+      pointer-events: none;
+    }
+    .ai-collection-{{ ai_gen_id }}--hover .ai-collection-{{ ai_gen_id }}__button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(60, 26, 10, .25);
+    }
+    .ai-collection-{{ ai_gen_id }}--hover .ai-collection-{{ ai_gen_id }}__button:hover::before { transform: translateX(130%); }
+    .ai-collection-{{ ai_gen_id }}--hover .ai-collection-{{ ai_gen_id }}__button:active { transform: translateY(-1px); }
+  }
+{% endstyle %}
+
+<noscript>
+  <style>
+    .ai-collection-{{ ai_gen_id }} [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+    .ai-collection-{{ ai_gen_id }} .ai-collection-{{ ai_gen_id }}__eyebrow::before,
+    .ai-collection-{{ ai_gen_id }} .ai-collection-{{ ai_gen_id }}__eyebrow::after { transform: none !important; }
+  </style>
+</noscript>
+
+<section
+  class="ai-collection-{{ ai_gen_id }}{% if block.settings.enable_animations %} ai-collection-{{ ai_gen_id }}--anim{% endif %}{% if block.settings.enable_animations and block.settings.enable_parallax %} ai-collection-{{ ai_gen_id }}--parallax{% endif %}{% if block.settings.enable_animations and block.settings.enable_hover %} ai-collection-{{ ai_gen_id }}--hover{% endif %}"
+  data-ai-collection
+  data-split="{{ block.settings.split_heading }}"
+  data-parallax="{{ block.settings.enable_parallax }}"
+  data-tilt="{{ block.settings.enable_tilt }}"
+  {{ block.shopify_attributes }}
+>
+  {% if block.settings.background_image != blank %}
+    <img
+      class="ai-collection-{{ ai_gen_id }}__background"
+      src="{{ block.settings.background_image | image_url: width: 2400 }}"
+      alt=""
+      loading="lazy"
+      width="{{ block.settings.background_image.width }}"
+      height="{{ block.settings.background_image.height }}"
+    >
+  {% endif %}
+  <div class="ai-collection-{{ ai_gen_id }}__overlay" aria-hidden="true"></div>
+
+  <div class="ai-collection-{{ ai_gen_id }}__inner">
+
+    {% if block.settings.eyebrow != blank %}
+      <p class="ai-collection-{{ ai_gen_id }}__eyebrow" data-reveal="fade" style="--d: 0ms">{{ block.settings.eyebrow | escape }}</p>
+    {% endif %}
+
+    {% if block.settings.heading != blank %}
+      <h2 class="ai-collection-{{ ai_gen_id }}__heading" data-reveal="{% if block.settings.split_heading %}split{% else %}up{% endif %}" style="--d: 150ms">{{ block.settings.heading | escape }}</h2>
+    {% endif %}
+
+    {% if block.settings.intro != blank %}
+      <div class="ai-collection-{{ ai_gen_id }}__intro" data-reveal="up" style="--d: 500ms">{{ block.settings.intro }}</div>
+    {% endif %}
+
+    <div class="ai-collection-{{ ai_gen_id }}__grid">
+      {% for i in (1..4) %}
+        {% liquid
+          assign image_key = 'item_' | append: i | append: '_image'
+          assign title_key = 'item_' | append: i | append: '_title'
+          assign text_key = 'item_' | append: i | append: '_text'
+          assign label_key = 'item_' | append: i | append: '_button_label'
+          assign url_key = 'item_' | append: i | append: '_button_url'
+          assign item_image = block.settings[image_key]
+          assign item_title = block.settings[title_key]
+          assign item_text = block.settings[text_key]
+          assign button_label = block.settings[label_key]
+          assign button_url = block.settings[url_key]
+          assign card_delay = forloop.index0 | times: block.settings.stagger | plus: 150
+        %}
+        <article class="ai-collection-{{ ai_gen_id }}__card" data-reveal="rise" style="--d: {{ card_delay }}ms">
+          <div class="ai-collection-{{ ai_gen_id }}__image-wrap">
+            {% if item_image != blank %}
+              <img
+                src="{{ item_image | image_url: width: 900 }}"
+                alt="{{ item_image.alt | default: item_title | escape }}"
+                loading="lazy"
+                width="{{ item_image.width }}"
+                height="{{ item_image.height }}"
+              >
+            {% else %}
+              <div class="ai-collection-{{ ai_gen_id }}__placeholder">{{ 'image' | placeholder_svg_tag }}</div>
+            {% endif %}
+          </div>
+
+          {% if item_title != blank %}
+            <h3 class="ai-collection-{{ ai_gen_id }}__card-title" data-reveal="fade" style="--d: {{ card_delay | plus: 250 }}ms">{{ item_title | escape }}</h3>
+          {% endif %}
+
+          {% if item_text != blank %}
+            <div class="ai-collection-{{ ai_gen_id }}__card-text" data-reveal="fade" style="--d: {{ card_delay | plus: 350 }}ms">{{ item_text }}</div>
+          {% endif %}
+
+          {% if button_label != blank %}
+            <a class="ai-collection-{{ ai_gen_id }}__button" href="{{ button_url | default: '#' }}">{{ button_label | escape }}</a>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<script>
+  (function () {
+    if (window.__aiCollectionAnim) return;
+    window.__aiCollectionAnim = true;
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    /* Split the heading into words and letters for the staggered reveal */
+    function splitHeading(el) {
+      var text = el.textContent.replace(/\s+/g, ' ').trim();
+      if (!text) return;
+      el.setAttribute('aria-label', text);
+      el.textContent = '';
+      var index = 0;
+      var words = text.split(' ');
+      words.forEach(function (word, w) {
+        var wordEl = document.createElement('span');
+        wordEl.className = 'ac-word';
+        wordEl.setAttribute('aria-hidden', 'true');
+        word.split('').forEach(function (ch) {
+          var charEl = document.createElement('span');
+          charEl.className = 'ac-char';
+          charEl.style.setProperty('--i', index++);
+          charEl.textContent = ch;
+          wordEl.appendChild(charEl);
+        });
+        el.appendChild(wordEl);
+        if (w < words.length - 1) el.appendChild(document.createTextNode(' '));
+      });
+      el.classList.add('ac-split');
+    }
+
+    function init(root) {
+      if (!root || root.__acCleanup) return;
+      if (reduceMotion.matches) return;
+      if (!/--anim/.test(root.className)) return;
+
+      var cleanups = [];
+
+      /* Heading letters */
+      if (root.getAttribute('data-split') === 'true') {
+        var heading = root.querySelector('h2[data-reveal="split"]');
+        if (heading) splitHeading(heading);
+      }
+
+      /* Scroll reveal */
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      root.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
+      cleanups.push(function () { io.disconnect(); });
+
+      /* Background parallax */
+      var bg = root.querySelector('[class$="__background"]');
+      if (bg && root.getAttribute('data-parallax') === 'true') {
+        var inView = false;
+        var raf = 0;
+
+        var update = function () {
+          raf = 0;
+          if (!inView) return;
+          var r = root.getBoundingClientRect();
+          var vh = window.innerHeight || 1;
+          var p = Math.max(-1.2, Math.min(1.2, (r.top + r.height / 2 - vh / 2) / vh));
+          bg.style.setProperty('--py', (p * -36).toFixed(1) + 'px');
+        };
+        var schedule = function () { if (inView && !raf) raf = requestAnimationFrame(update); };
+
+        var vis = new IntersectionObserver(function (entries) {
+          inView = entries[0].isIntersecting;
+          if (inView) schedule();
+        });
+        vis.observe(root);
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+
+        cleanups.push(function () {
+          vis.disconnect();
+          if (raf) cancelAnimationFrame(raf);
+          window.removeEventListener('scroll', schedule);
+          window.removeEventListener('resize', schedule);
+        });
+      }
+
+      /* Soft 3D tilt on product images (mouse only) */
+      if (root.getAttribute('data-tilt') === 'true' && finePointer.matches) {
+        root.querySelectorAll('[class$="__card"]').forEach(function (card) {
+          var onMove = function (e) {
+            var r = card.getBoundingClientRect();
+            var x = (e.clientX - r.left) / r.width - 0.5;
+            var y = (e.clientY - r.top) / r.height - 0.5;
+            card.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
+            card.style.setProperty('--rx', (y * -8).toFixed(2) + 'deg');
+          };
+          var onLeave = function () {
+            card.style.setProperty('--ry', '0deg');
+            card.style.setProperty('--rx', '0deg');
+          };
+          card.addEventListener('pointermove', onMove);
+          card.addEventListener('pointerleave', onLeave);
+        });
+      }
+
+      root.__acCleanup = function () {
+        cleanups.forEach(function (fn) { fn(); });
+        root.__acCleanup = null;
+      };
+    }
+
+    function initAll(scope) {
+      (scope || document).querySelectorAll('[data-ai-collection]').forEach(init);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { initAll(); });
+    } else {
+      initAll();
+    }
+    document.addEventListener('shopify:section:load', function (e) { initAll(e.target); });
+    document.addEventListener('shopify:section:unload', function (e) {
+      e.target.querySelectorAll('[data-ai-collection]').forEach(function (r) { if (r.__acCleanup) r.__acCleanup(); });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Collection showcase",
+  "settings": [
+    { "type": "header", "content": "Heading content" },
+    { "type": "text", "id": "eyebrow", "label": "Small heading above", "default": "Coffees of India" },
+    { "type": "text", "id": "heading", "label": "Main heading", "default": "Discover Our Collection" },
+    { "type": "richtext", "id": "intro", "label": "Introduction", "default": "<p>A curated range of single-origin coffees from India's most distinctive coffee regions.</p>" },
+
+    { "type": "header", "content": "Item 1" },
+    { "type": "image_picker", "id": "item_1_image", "label": "Image" },
+    { "type": "text", "id": "item_1_title", "label": "Name", "default": "Coorg" },
+    { "type": "richtext", "id": "item_1_text", "label": "Description", "default": "<p>Bold and earthy with notes of cherry, caramel and chocolate.</p>" },
+    { "type": "text", "id": "item_1_button_label", "label": "Button label", "default": "Explore Origin →" },
+    { "type": "url", "id": "item_1_button_url", "label": "Button link" },
+
+    { "type": "header", "content": "Item 2" },
+    { "type": "image_picker", "id": "item_2_image", "label": "Image" },
+    { "type": "text", "id": "item_2_title", "label": "Name", "default": "Araku" },
+    { "type": "richtext", "id": "item_2_text", "label": "Description", "default": "<p>Bright and balanced with sweet lime and citrus zest.</p>" },
+    { "type": "text", "id": "item_2_button_label", "label": "Button label", "default": "Explore Origin →" },
+    { "type": "url", "id": "item_2_button_url", "label": "Button link" },
+
+    { "type": "header", "content": "Item 3" },
+    { "type": "image_picker", "id": "item_3_image", "label": "Image" },
+    { "type": "text", "id": "item_3_title", "label": "Name", "default": "Chikmagalur" },
+    { "type": "richtext", "id": "item_3_text", "label": "Description", "default": "<p>Citrus and vibrant with a refreshing, sweet-sour character.</p>" },
+    { "type": "text", "id": "item_3_button_label", "label": "Button label", "default": "Explore Origin →" },
+    { "type": "url", "id": "item_3_button_url", "label": "Button link" },
+
+    { "type": "header", "content": "Item 4" },
+    { "type": "image_picker", "id": "item_4_image", "label": "Image" },
+    { "type": "text", "id": "item_4_title", "label": "Name", "default": "Odisha" },
+    { "type": "richtext", "id": "item_4_text", "label": "Description", "default": "<p>Fruity and aromatic with lemon, mandarin and caramel notes.</p>" },
+    { "type": "text", "id": "item_4_button_label", "label": "Button label", "default": "Explore Origin →" },
+    { "type": "url", "id": "item_4_button_url", "label": "Button link" },
+
+    { "type": "header", "content": "Background image and overlay" },
+    { "type": "image_picker", "id": "background_image", "label": "Background image" },
+    {
+      "type": "select", "id": "bg_fit", "label": "Desktop background fit",
+      "options": [
+        { "value": "cover", "label": "Cover (fills, crops edges)" },
+        { "value": "contain", "label": "Fit (shows full image)" },
+        { "value": "fill", "label": "Fill (stretches)" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select", "id": "bg_position", "label": "Desktop background position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "select", "id": "m_bg_fit", "label": "Mobile background fit",
+      "options": [
+        { "value": "cover", "label": "Cover (fills, crops edges)" },
+        { "value": "contain", "label": "Fit (shows full image)" },
+        { "value": "fill", "label": "Fill (stretches)" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select", "id": "m_bg_position", "label": "Mobile background position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    { "type": "color", "id": "background_color", "label": "Fallback background color", "default": "#FBF1E6" },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#FFFFFF" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 0 },
+
+    { "type": "header", "content": "Small heading (eyebrow)" },
+    { "type": "font_picker", "id": "eyebrow_font", "label": "Font", "default": "lora_n5" },
+    { "type": "color", "id": "eyebrow_color", "label": "Color", "default": "#4A2A1B" },
+    { "type": "range", "id": "eyebrow_size", "label": "Desktop size", "min": 10, "max": 40, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "m_eyebrow_size", "label": "Mobile size", "min": 10, "max": 30, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "eyebrow_spacing", "label": "Desktop letter spacing", "min": 0, "max": 16, "step": 0.5, "unit": "px", "default": 6 },
+    { "type": "range", "id": "m_eyebrow_spacing", "label": "Mobile letter spacing", "min": 0, "max": 12, "step": 0.5, "unit": "px", "default": 4 },
+    {
+      "type": "select", "id": "eyebrow_transform", "label": "Capitalization",
+      "options": [
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "none", "label": "As entered" }
+      ],
+      "default": "uppercase"
+    },
+    { "type": "range", "id": "eyebrow_gap", "label": "Space below", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 10 },
+    { "type": "checkbox", "id": "show_eyebrow_lines", "label": "Show lines on both sides", "default": true },
+    { "type": "color", "id": "eyebrow_line_color", "label": "Line color", "default": "#4A2A1B" },
+    { "type": "range", "id": "eyebrow_line_width", "label": "Desktop line length", "min": 10, "max": 200, "step": 5, "unit": "px", "default": 100 },
+    { "type": "range", "id": "m_eyebrow_line_width", "label": "Mobile line length", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 30 },
+    { "type": "range", "id": "eyebrow_line_thickness", "label": "Line thickness", "min": 1, "max": 6, "step": 1, "unit": "px", "default": 2 },
+    { "type": "range", "id": "eyebrow_line_gap", "label": "Desktop gap between text and lines", "min": 4, "max": 60, "step": 2, "unit": "px", "default": 28 },
+    { "type": "range", "id": "m_eyebrow_line_gap", "label": "Mobile gap between text and lines", "min": 4, "max": 40, "step": 2, "unit": "px", "default": 14 },
+
+    { "type": "header", "content": "Main heading" },
+    { "type": "font_picker", "id": "heading_font", "label": "Font", "default": "lora_n5" },
+    { "type": "color", "id": "heading_color", "label": "Color", "default": "#5A2A17" },
+    { "type": "range", "id": "heading_size", "label": "Desktop size", "min": 24, "max": 96, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "m_heading_size", "label": "Mobile size", "min": 20, "max": 56, "step": 1, "unit": "px", "default": 32 },
+    { "type": "range", "id": "heading_line_height", "label": "Line height", "min": 0.9, "max": 1.6, "step": 0.1, "default": 1.2 },
+    { "type": "range", "id": "heading_gap", "label": "Space below", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 14 },
+
+    { "type": "header", "content": "Introduction text" },
+    { "type": "font_picker", "id": "intro_font", "label": "Font", "default": "lora_n4" },
+    { "type": "color", "id": "intro_color", "label": "Color", "default": "#4A3A30" },
+    { "type": "range", "id": "intro_size", "label": "Desktop size", "min": 12, "max": 32, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "m_intro_size", "label": "Mobile size", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "intro_max_width", "label": "Maximum width", "min": 300, "max": 1200, "step": 20, "unit": "px", "default": 900 },
+    { "type": "range", "id": "intro_gap", "label": "Desktop space below (before columns)", "min": 10, "max": 120, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "m_intro_gap", "label": "Mobile space below (before columns)", "min": 10, "max": 80, "step": 2, "unit": "px", "default": 36 },
+
+    { "type": "header", "content": "Product image" },
+    { "type": "range", "id": "product_image_width", "label": "Image width", "min": 80, "max": 600, "step": 10, "unit": "px", "default": 300 },
+    { "type": "range", "id": "product_image_height", "label": "Desktop image height", "min": 80, "max": 600, "step": 10, "unit": "px", "default": 300 },
+    { "type": "range", "id": "m_image_height", "label": "Mobile image height", "min": 120, "max": 500, "step": 10, "unit": "px", "default": 260 },
+    {
+      "type": "select", "id": "image_fit", "label": "Image fit",
+      "options": [
+        { "value": "contain", "label": "Fit (shows full image)" },
+        { "value": "cover", "label": "Cover (fills, crops edges)" },
+        { "value": "fill", "label": "Fill (stretches)" }
+      ],
+      "default": "contain"
+    },
+    { "type": "range", "id": "image_radius", "label": "Image corner radius", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "image_gap", "label": "Space below image", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 18 },
+
+    { "type": "header", "content": "Item name" },
+    { "type": "font_picker", "id": "card_title_font", "label": "Font", "default": "lora_n5" },
+    { "type": "color", "id": "card_title_color", "label": "Color", "default": "#5A2A17" },
+    { "type": "range", "id": "card_title_size", "label": "Desktop size", "min": 16, "max": 48, "step": 1, "unit": "px", "default": 32 },
+    { "type": "range", "id": "m_card_title_size", "label": "Mobile size", "min": 16, "max": 36, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "title_gap", "label": "Space below", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 10 },
+
+    { "type": "header", "content": "Item description" },
+    { "type": "font_picker", "id": "card_text_font", "label": "Font", "default": "lora_n4" },
+    { "type": "color", "id": "card_text_color", "label": "Color", "default": "#4A3A30" },
+    { "type": "range", "id": "card_text_size", "label": "Desktop size", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 17 },
+    { "type": "range", "id": "m_card_text_size", "label": "Mobile size", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "text_max_width", "label": "Maximum text width", "min": 160, "max": 500, "step": 10, "unit": "px", "default": 300 },
+    { "type": "range", "id": "text_gap", "label": "Space below (before button)", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 24 },
+
+    { "type": "header", "content": "Button" },
+    { "type": "font_picker", "id": "button_font", "label": "Font", "default": "lora_n5" },
+    { "type": "color", "id": "button_background", "label": "Background", "default": "#5C2E1A" },
+    { "type": "color", "id": "button_text_color", "label": "Text color", "default": "#FFFFFF" },
+    { "type": "color", "id": "button_border_color", "label": "Border color", "default": "#5C2E1A" },
+    { "type": "color", "id": "button_hover_background", "label": "Hover background", "default": "#3F1F10" },
+    { "type": "color", "id": "button_hover_text", "label": "Hover text color", "default": "#FFFFFF" },
+    { "type": "color", "id": "button_hover_border_color", "label": "Hover border color", "default": "#3F1F10" },
+    { "type": "range", "id": "button_size", "label": "Desktop text size", "min": 12, "max": 28, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "m_button_size", "label": "Mobile text size", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "button_letter_spacing", "label": "Letter spacing", "min": 0, "max": 4, "step": 0.5, "unit": "px", "default": 0 },
+    { "type": "range", "id": "button_padding_y", "label": "Desktop vertical padding", "min": 6, "max": 30, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "button_padding_x", "label": "Desktop side padding", "min": 12, "max": 60, "step": 1, "unit": "px", "default": 30 },
+    { "type": "range", "id": "m_button_padding_y", "label": "Mobile vertical padding", "min": 6, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "m_button_padding_x", "label": "Mobile side padding", "min": 12, "max": 50, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "button_border_width", "label": "Border thickness", "min": 0, "max": 4, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "button_radius", "label": "Corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 6 },
+
+    { "type": "header", "content": "Cards (optional box behind each column)" },
+    { "type": "color", "id": "card_background", "label": "Card background (leave empty for none)" },
+    { "type": "range", "id": "card_padding", "label": "Card padding", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "card_radius", "label": "Card corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "Animations" },
+    { "type": "checkbox", "id": "enable_animations", "label": "Enable animations", "default": true },
+    {
+      "type": "select",
+      "id": "animation_speed",
+      "label": "Animation speed",
+      "options": [
+        { "value": "0.7", "label": "Fast" },
+        { "value": "1", "label": "Normal" },
+        { "value": "1.5", "label": "Slow and elegant" }
+      ],
+      "default": "1"
+    },
+    { "type": "range", "id": "reveal_distance", "label": "Reveal slide distance", "min": 10, "max": 80, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "stagger", "label": "Delay between columns", "min": 40, "max": 300, "step": 20, "unit": "ms", "default": 140 },
+    { "type": "checkbox", "id": "split_heading", "label": "Animate main heading letter by letter", "default": true },
+    { "type": "checkbox", "id": "enable_parallax", "label": "Parallax on background image", "default": true },
+    { "type": "checkbox", "id": "enable_hover", "label": "Hover effects on product images and buttons", "default": true },
+    { "type": "checkbox", "id": "enable_tilt", "label": "Soft 3D tilt on product images (mouse only)", "default": true },
+
+    { "type": "header", "content": "Desktop layout" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Section width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "inner_max_width", "label": "Content maximum width", "min": 800, "max": 1800, "step": 50, "unit": "px", "default": 1400 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 60 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 200, "step": 5, "unit": "px", "default": 70 },
+    { "type": "range", "id": "side_padding", "label": "Side padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "column_gap", "label": "Gap between columns", "min": 8, "max": 100, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "row_gap", "label": "Gap between rows (tablet)", "min": 8, "max": 100, "step": 4, "unit": "px", "default": 48 },
+
+    { "type": "header", "content": "Mobile layout" },
+    {
+      "type": "select", "id": "m_columns", "label": "Columns on mobile",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "1"
+    },
+    { "type": "range", "id": "m_padding_top", "label": "Top padding", "min": 0, "max": 120, "step": 5, "unit": "px", "default": 40 },
+    { "type": "range", "id": "m_padding_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 5, "unit": "px", "default": 45 },
+    { "type": "range", "id": "m_side_padding", "label": "Side padding", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 18 },
+    { "type": "range", "id": "m_column_gap", "label": "Gap between columns", "min": 4, "max": 48, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "m_row_gap", "label": "Gap between rows", "min": 12, "max": 80, "step": 2, "unit": "px", "default": 36 }
+  ],
+  "presets": [{ "name": "Collection showcase" }],
+  "tag": null,
+  "class": "collection-showcase-block"
+}
+{% endschema %}

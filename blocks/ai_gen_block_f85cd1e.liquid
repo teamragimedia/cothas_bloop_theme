@@ -1,0 +1,102 @@
+{% doc %}
+  @prompt
+    One background image inside a container, with section spacing outside the image (top, right, bottom, left).
+    A solid colored box (heading + text, left-aligned, vertically centered) sits flush against the right edge of the image.
+    Mobile: image first, box below. Colors, fonts, sizes, padding and radius are editable.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign panel_alpha = block.settings.panel_opacity | divided_by: 100.0 %}
+{% assign panel_bg = block.settings.panel_color | color_modify: 'alpha', panel_alpha %}
+{% style %}
+  {{ block.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ block.settings.body_font | font_face: font_display: 'swap' }}
+
+  .ai-image-copy-{{ ai_gen_id }}{display:block;width:{{ block.settings.desktop_width_percent }}%;max-width:{{ block.settings.container_width }}px;margin:0 auto;padding:{{ block.settings.section_padding }}px {{ block.settings.section_padding }}px {{ block.settings.bottom_padding }}px;box-sizing:border-box;}
+  .ai-image-copy-{{ ai_gen_id }}__frame{position:relative;min-height:{{ block.settings.height }}px;overflow:hidden;border-radius:{{ block.settings.image_radius }}px;background:#f2f2ed;color:{{ block.settings.text_color }};}
+  .ai-image-copy-{{ ai_gen_id }}__image,.ai-image-copy-{{ ai_gen_id }}__placeholder{position:absolute;inset:0;width:100%;height:100%;}
+  .ai-image-copy-{{ ai_gen_id }}__image{object-fit:cover;object-position:{{ block.settings.image_focus }};display:block;}
+  .ai-image-copy-{{ ai_gen_id }}__placeholder{background:#ecece6;}
+  .ai-image-copy-{{ ai_gen_id }}__placeholder svg{width:100%;height:100%;object-fit:cover;}
+  .ai-image-copy-{{ ai_gen_id }}__empty{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:8px 12px;color:#282828;background:#fff;font-size:14px;white-space:nowrap;}
+  .ai-image-copy-{{ ai_gen_id }}__content{position:absolute;z-index:1;top:50%;right:0;transform:translateY(-50%);width:{{ block.settings.panel_width }}%;padding:{{ block.settings.panel_pad_y }}px {{ block.settings.panel_pad_x }}px;text-align:left;background:{{ panel_bg }};border-radius:{{ block.settings.panel_radius }}px 0 0 {{ block.settings.panel_radius }}px;box-sizing:border-box;}
+  .ai-image-copy-{{ ai_gen_id }}__heading{margin:0 0 {{ block.settings.heading_gap }}px;padding:0;color:{{ block.settings.heading_color }};background:transparent;font-family:{{ block.settings.heading_font.family }},{{ block.settings.heading_font.fallback_families }};font-weight:{{ block.settings.heading_font.weight }};font-size:{{ block.settings.heading_size }}px;line-height:1.2;text-align:left;}
+  .ai-image-copy-{{ ai_gen_id }}__body{margin:0;font-family:{{ block.settings.body_font.family }},{{ block.settings.body_font.fallback_families }};font-weight:{{ block.settings.body_font.weight }};font-size:{{ block.settings.body_size }}px;line-height:1.6;text-align:left;color:{{ block.settings.text_color }};}
+  .ai-image-copy-{{ ai_gen_id }}__body p{margin:0 0 10px;}
+  .ai-image-copy-{{ ai_gen_id }}__body p:last-child{margin-bottom:0;}
+
+  @media screen and (max-width:749px){
+    .ai-image-copy-{{ ai_gen_id }}{width:100%;padding:{{ block.settings.mobile_padding }}px {{ block.settings.mobile_padding }}px {{ block.settings.mobile_bottom_padding }}px;}
+    .ai-image-copy-{{ ai_gen_id }}__frame{min-height:0;}
+    .ai-image-copy-{{ ai_gen_id }}__image,.ai-image-copy-{{ ai_gen_id }}__placeholder{position:relative;inset:auto;height:{{ block.settings.mobile_image_height }}px;}
+    .ai-image-copy-{{ ai_gen_id }}__placeholder{display:block;}
+    .ai-image-copy-{{ ai_gen_id }}__content{position:relative;top:auto;right:auto;transform:none;width:100%;border-radius:0;padding:{{ block.settings.mobile_panel_pad_y }}px {{ block.settings.mobile_panel_pad_x }}px;background:{{ block.settings.panel_color }};}
+    .ai-image-copy-{{ ai_gen_id }}__heading{font-size:{{ block.settings.heading_m_size }}px;}
+    .ai-image-copy-{{ ai_gen_id }}__body{font-size:{{ block.settings.body_m_size }}px;}
+  }
+{% endstyle %}
+<div class="ai-image-copy-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-image-copy-{{ ai_gen_id }}__frame">
+    {% if block.settings.image != blank %}
+      <img class="ai-image-copy-{{ ai_gen_id }}__image" src="{{ block.settings.image | image_url: width: 2400 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy" width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}">
+    {% else %}
+      <div class="ai-image-copy-{{ ai_gen_id }}__placeholder">{{ 'image' | placeholder_svg_tag }}<span class="ai-image-copy-{{ ai_gen_id }}__empty">Choose a background image in the block settings</span></div>
+    {% endif %}
+    <div class="ai-image-copy-{{ ai_gen_id }}__content">
+      {% if block.settings.heading != blank %}<h2 class="ai-image-copy-{{ ai_gen_id }}__heading">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}
+      {% if block.settings.body != blank %}<div class="ai-image-copy-{{ ai_gen_id }}__body">{{ block.settings.body }}</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Image with side text",
+  "settings": [
+    { "type": "header", "content": "Image" },
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "select", "id": "image_focus", "label": "Image focus", "options": [{ "value": "center center", "label": "Center" }, { "value": "center top", "label": "Top" }, { "value": "center bottom", "label": "Bottom" }, { "value": "left center", "label": "Left" }, { "value": "right center", "label": "Right" }], "default": "center center" },
+    { "type": "range", "id": "image_radius", "label": "Image corner radius", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 30 },
+
+    { "type": "header", "content": "Text" },
+    { "type": "textarea", "id": "heading", "label": "Heading (Enter = new line)", "default": "Those that work with us are\nborn Coffee beings." },
+    { "type": "richtext", "id": "body", "label": "Text", "default": "<p>At Cothas, we believe passion makes every cup special. If you share our love for coffee and the drive to make a difference, we have positions for you!</p>" },
+
+    { "type": "header", "content": "Container and desktop spacing" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "container_width", "label": "Maximum container width", "min": 800, "max": 1600, "step": 100, "unit": "px", "default": 1400 },
+    { "type": "range", "id": "height", "label": "Desktop image height", "min": 250, "max": 800, "step": 50, "unit": "px", "default": 450 },
+    { "type": "range", "id": "section_padding", "label": "Desktop top and side spacing", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 30 },
+    { "type": "range", "id": "bottom_padding", "label": "Desktop bottom spacing", "min": 0, "max": 100, "step": 5, "unit": "px", "default": 30 },
+
+    { "type": "header", "content": "Text box (desktop)" },
+    { "type": "color", "id": "panel_color", "label": "Text background", "default": "#4A6B45" },
+    { "type": "range", "id": "panel_opacity", "label": "Text background opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "panel_width", "label": "Text box width (% of image)", "min": 30, "max": 70, "step": 1, "unit": "%", "default": 48 },
+    { "type": "range", "id": "panel_radius", "label": "Text box corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 6 },
+    { "type": "range", "id": "panel_pad_y", "label": "Text box top and bottom padding", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 36 },
+    { "type": "range", "id": "panel_pad_x", "label": "Text box left and right padding", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 32 },
+
+    { "type": "header", "content": "Heading" },
+    { "type": "font_picker", "id": "heading_font", "label": "Heading font", "default": "ibm_plex_sans_n6" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#FFFFFF" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 16, "max": 72, "step": 1, "unit": "px", "default": 36 },
+    { "type": "range", "id": "heading_m_size", "label": "Mobile heading size", "min": 16, "max": 48, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "heading_gap", "label": "Space below heading", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 28 },
+
+    { "type": "header", "content": "Paragraph" },
+    { "type": "font_picker", "id": "body_font", "label": "Paragraph font", "default": "ibm_plex_sans_n4" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#FFFFFF" },
+    { "type": "range", "id": "body_size", "label": "Paragraph size", "min": 10, "max": 28, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "body_m_size", "label": "Mobile paragraph size", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 15 },
+
+    { "type": "header", "content": "Mobile" },
+    { "type": "range", "id": "mobile_image_height", "label": "Mobile image height", "min": 150, "max": 600, "step": 10, "unit": "px", "default": 260 },
+    { "type": "range", "id": "mobile_padding", "label": "Mobile top and side spacing", "min": 0, "max": 60, "step": 5, "unit": "px", "default": 15 },
+    { "type": "range", "id": "mobile_bottom_padding", "label": "Mobile bottom spacing", "min": 0, "max": 60, "step": 5, "unit": "px", "default": 15 },
+    { "type": "range", "id": "mobile_panel_pad_y", "label": "Mobile text top and bottom padding", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "mobile_panel_pad_x", "label": "Mobile text left and right padding", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 20 }
+  ],
+  "presets": [{ "name": "Image with side text" }],
+  "tag": "div",
+  "class": "image-with-side-text"
+}
+{% endschema %}

@@ -1,0 +1,1654 @@
+{% doc %}
+  Sensory Archive
+  Dynamic product metafields:
+  custom.origin
+  custom.composition
+  custom.product_format
+  custom.pack_description
+  custom.roast_percentage
+  custom.roast_strength
+  custom.taste_tags
+  custom.taste_description
+
+  Static Theme Editor content:
+  Manufacturer details
+  Seller & Corporate details
+  FAQs
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% assign origin = product.metafields.custom.origin.value %}
+{% assign composition = product.metafields.custom.composition.value %}
+{% assign product_format = product.metafields.custom.product_format.value %}
+{% assign pack_description = product.metafields.custom.pack_description.value %}
+{% assign roast_percentage = product.metafields.custom.roast_percentage.value | first %}
+{% assign roast_strength = product.metafields.custom.roast_strength.value %}
+{% assign taste_description = product.metafields.custom.taste_description.value %}
+{% assign taste_tags = product.metafields.custom.taste_tags.value %}
+
+{%- comment -%}
+  Category is detected from the assigned product template suffix.
+  If the default product template is used, the product collection handle is used as a fallback.
+{%- endcomment -%}
+{% assign archive_category = template.suffix | default: '' %}
+{% if archive_category == blank %}
+  {% for collection in product.collections %}
+    {% if collection.handle == 'hotel-equipments'
+      or collection.handle == 'home-equipments'
+      or collection.handle == 'gifting'
+      or collection.handle == 'tea'
+      or collection.handle == 'swansong-blues'
+      or collection.handle == 'decoctions'
+      or collection.handle == 'filter-coffee'
+      or collection.handle == 'instant-coffee'
+      or collection.handle == 'crunch-collection'
+      or collection.handle == 'cold-beverages' %}
+      {% assign archive_category = collection.handle %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% assign archive_show_taste = false %}
+{% case archive_category %}
+  {% when 'hotel-equipments' %}
+    {% assign archive_fields = 'vendor|material|operation_type|capacity|boiler_capacity|usage' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% when 'home-equipments' %}
+    {% assign archive_fields = 'vendor|machine_type|operation_mode|capacity|usage|origin' | split: '|' %}
+  {% when 'gifting' %}
+    {% assign archive_fields = 'vendor|filter_material|filter_capacity|pack|serving_set|blend|coffee_quantity|pack_contents' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% when 'tea' %}
+    {% assign archive_fields = 'vendor|tea_variety|product_format|pack' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% when 'swansong-blues' %}
+    {% assign archive_fields = 'vendor|composition|product_format' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% when 'decoctions' %}
+    {% assign archive_fields = 'origin|composition|product_format|pack' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% when 'filter-coffee' %}
+    {% assign archive_fields = 'origin|composition|product_format|pack' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% when 'instant-coffee' %}
+    {% assign archive_fields = 'origin|composition|product_format|pack' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% when 'crunch-collection' %}
+    {% assign archive_fields = 'origin|composition|product_format|pack' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% when 'cold-beverages' %}
+    {% assign archive_fields = 'origin|composition|product_format|pack' | split: '|' %}
+    {% assign archive_show_taste = true %}
+  {% else %}
+    {% assign archive_fields = '' | split: '|' %}
+{% endcase %}
+
+{%- comment -%}
+  Show Taste Profile on any product when at least one taste metafield has data.
+{%- endcomment -%}
+{% if roast_percentage != blank or roast_strength != blank or taste_tags != blank or taste_description != blank %}
+  {% assign archive_show_taste = true %}
+{% endif %}
+
+{% assign faq_alpha = block.settings.faq_background_opacity | divided_by: 100.0 %}
+{% assign faq_top_offset = block.settings.main_heading_size | times: 1.2 | plus: 28 %}
+{% style %}
+{{ block.settings.heading_font | font_face }}
+{{ block.settings.body_font | font_face }}
+{{ block.settings.faq_font | font_face }}
+.ai-sensory-{{ ai_gen_id }} {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: {{ block.settings.text_color }};
+  font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  font-style: {{ block.settings.body_font.style }};
+  position: relative;
+  overflow: hidden;
+  background: {{ block.settings.section_background }};
+  box-sizing: border-box;
+}
+
+.ai-sensory-{{ ai_gen_id }}__inner {
+  position: relative;
+  z-index: 2;
+  width: {{ block.settings.desktop_width_percent }}%;
+  max-width: 1590px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  border-top: 1px solid {{ block.settings.divider_color }};
+  padding: {{ block.settings.section_padding }}px 0;
+}
+
+.ai-sensory-{{ ai_gen_id }}__title {
+  font-family: {{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }};
+  font-style: {{ block.settings.heading_font.style }};
+  font-size: {{ block.settings.main_heading_size }}px;
+  color: {{ block.settings.main_heading_color }};
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 28px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "faq content";
+  gap: {{ block.settings.column_gap }}px;
+  align-items: start;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.ai-sensory-{{ ai_gen_id }}__left {
+  grid-area: content;
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq {
+  grid-area: faq;
+}
+
+.ai-sensory-{{ ai_gen_id }}__left {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  align-self: start;
+}
+
+.ai-sensory-{{ ai_gen_id }}__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: {{ block.settings.card_gap }}px;
+  row-gap: {{ block.settings.row_gap }}px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__card {
+  min-width: 0;
+  position: relative;
+}
+
+.ai-sensory-{{ ai_gen_id }}__card summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.ai-sensory-{{ ai_gen_id }}__card summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-sensory-{{ ai_gen_id }}__summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid {{ block.settings.divider_color }};
+  min-height: 65px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__icon {
+  width: {{ block.settings.icon_size }}px;
+  height: {{ block.settings.icon_size }}px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ai-sensory-{{ ai_gen_id }}__heading-content {
+  min-width: 0;
+}
+
+.ai-sensory-{{ ai_gen_id }}__card-chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid {{ block.settings.chevron_color }};
+  border-bottom: 1.5px solid {{ block.settings.chevron_color }};
+  transform: rotate(45deg);
+  transition: transform .25s ease;
+  flex-shrink: 0;
+  margin-left: auto;
+  margin-right: 5px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__card[open] .ai-sensory-{{ ai_gen_id }}__card-chevron {
+  transform: rotate(225deg);
+}
+
+.ai-sensory-{{ ai_gen_id }}__subheading {
+  margin: 0 0 5px;
+  font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  font-style: {{ block.settings.body_font.style }};
+  font-size: {{ block.settings.subheading_size }}px;
+  line-height: 1.2;
+  color: {{ block.settings.subheading_color }};
+  text-transform: uppercase;
+}
+
+.ai-sensory-{{ ai_gen_id }}__card-title {
+  margin: 0;
+  font-family: {{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }};
+  font-style: {{ block.settings.heading_font.style }};
+  font-size: {{ block.settings.card_heading_size }}px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: {{ block.settings.card_heading_color }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__content {
+  padding: 25px 24px 0;
+  display: none;
+}
+
+.ai-sensory-{{ ai_gen_id }}__card[open] .ai-sensory-{{ ai_gen_id }}__content {
+  display: block;
+}
+
+.ai-sensory-{{ ai_gen_id }}__field {
+  margin: 0 0 22px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__field:last-child {
+  margin-bottom: 0;
+}
+
+.ai-sensory-{{ ai_gen_id }}__label {
+  margin: 0 0 4px;
+  font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  font-style: {{ block.settings.body_font.style }};
+  font-size: {{ block.settings.body_size }}px;
+  line-height: 1.4;
+  color: {{ block.settings.label_color }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__value {
+  margin: 0;
+  font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  font-style: {{ block.settings.body_font.style }};
+  font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  font-style: {{ block.settings.body_font.style }};
+  font-size: {{ block.settings.body_size }}px;
+  line-height: 1.55;
+  color: {{ block.settings.value_color }};
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ai-sensory-{{ ai_gen_id }}__taste-content {
+  padding-top: 25px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__meter-wrap {
+  margin-bottom: 20px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__meter {
+  width: 100%;
+  height: {{ block.settings.meter_height }}px;
+  border-radius: 100px;
+  overflow: hidden;
+  background: {{ block.settings.meter_background }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__meter-fill {
+  display: block;
+  height: 100%;
+  width: {{ roast_percentage | default: 0 }}%;
+  border-radius: inherit;
+  background: {{ block.settings.meter_gradient }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__roast-label {
+  margin: 7px 0 0;
+  text-align: right;
+  font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  font-style: {{ block.settings.body_font.style }};
+  font-size: {{ block.settings.roast_label_size }}px;
+  color: {{ block.settings.value_color }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: {{ block.settings.pill_padding_y }}px {{ block.settings.pill_padding_x }}px;
+  border: 1px solid {{ block.settings.pill_border }};
+  border-radius: 100px;
+  background: {{ block.settings.pill_background }};
+  color: {{ block.settings.pill_text_color }};
+  font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  font-style: {{ block.settings.body_font.style }};
+  font-size: {{ block.settings.pill_text_size }}px;
+  line-height: 1.4;
+}
+
+.ai-sensory-{{ ai_gen_id }}__taste-description {
+  margin: 0;
+  font-size: {{ block.settings.body_size }}px;
+  line-height: 1.55;
+  color: {{ block.settings.value_color }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq {
+  position: relative;
+  padding: 53px {{ block.settings.faq_padding }}px {{ block.settings.faq_padding }}px;
+  margin-top: -{{ faq_top_offset }}px;
+  align-self: start;
+  border-radius: {{ block.settings.faq_radius }}px;
+  background: {{ block.settings.faq_background | color_modify: 'alpha', faq_alpha }};
+  min-width: 0;
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq-subheading {
+  margin: 0 0 8px;
+  padding-top: 0;
+  font-family: {{ block.settings.faq_font.family }}, {{ block.settings.faq_font.fallback_families }};
+  font-style: {{ block.settings.faq_font.style }};
+  font-size: {{ block.settings.faq_subheading_size }}px;
+  color: {{ block.settings.faq_subheading_color }};
+  text-transform: uppercase;
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq-heading {
+  margin: 0 0 25px;
+  font-family: {{ block.settings.faq_font.family }}, {{ block.settings.faq_font.fallback_families }};
+  font-style: {{ block.settings.faq_font.style }};
+  font-size: {{ block.settings.faq_heading_size }}px;
+  line-height: 1.25;
+  color: {{ block.settings.faq_heading_color }};
+  font-weight: 400;
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq-item {
+  border-bottom: 1px solid {{ block.settings.faq_divider }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: {{ block.settings.faq_font.family }}, {{ block.settings.faq_font.fallback_families }};
+  font-style: {{ block.settings.faq_font.style }};
+  font-size: {{ block.settings.faq_question_size }}px;
+  line-height: 1.5;
+  color: {{ block.settings.faq_text_color }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-sensory-{{ ai_gen_id }}__chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid {{ block.settings.chevron_color }};
+  border-bottom: 1.5px solid {{ block.settings.chevron_color }};
+  transform: rotate(45deg);
+  transition: transform .25s ease;
+  flex-shrink: 0;
+  margin-right: 3px;
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq-item[open] .ai-sensory-{{ ai_gen_id }}__chevron {
+  transform: rotate(225deg);
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq-answer {
+  padding: 0 0 18px;
+  font-family: {{ block.settings.faq_font.family }}, {{ block.settings.faq_font.fallback_families }};
+  font-style: {{ block.settings.faq_font.style }};
+  font-size: {{ block.settings.faq_answer_size }}px;
+  line-height: 1.6;
+  color: {{ block.settings.faq_text_color }};
+}
+
+.ai-sensory-{{ ai_gen_id }}__faq-answer p {
+  margin: 0;
+}
+
+.ai-sensory-{{ ai_gen_id }}__decor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  opacity: {{ block.settings.decor_opacity | divided_by: 100.0 }};
+  width: {{ block.settings.decor_width }}%;
+  max-width: none;
+}
+
+.ai-sensory-{{ ai_gen_id }}__decor--left {
+  left: {{ block.settings.left_image_offset }}%;
+  top: {{ block.settings.left_image_top }}%;
+}
+
+.ai-sensory-{{ ai_gen_id }}__decor--right {
+  right: {{ block.settings.right_image_offset }}%;
+  top: {{ block.settings.right_image_top }}%;
+}
+
+.ai-sensory-{{ ai_gen_id }}__left-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ai-sensory-{{ ai_gen_id }}__card-body {
+  position: relative;
+  z-index: 2;
+}
+
+@media(max-width: 749px) {
+  .ai-sensory-{{ ai_gen_id }}__inner {
+    width: 92%;
+    padding: {{ block.settings.mobile_padding }}px 0;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "content"
+      "faq";
+    gap: {{ block.settings.mobile_gap }}px;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__cards {
+    column-gap: {{ block.settings.mobile_card_gap }}px;
+    row-gap: {{ block.settings.mobile_row_gap }}px;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__summary {
+    min-height: 55px;
+    gap: 10px;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__icon {
+    width: {{ block.settings.mobile_icon_size }}px;
+    height: {{ block.settings.mobile_icon_size }}px;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__card-title {
+    font-size: {{ block.settings.mobile_heading_size }}px;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__content {
+    padding: 20px 12px 0;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__faq {
+    margin-top: 0;
+    padding: {{ block.settings.mobile_faq_padding }}px;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__faq-heading {
+    margin-bottom: 18px;
+  }
+
+  .ai-sensory-{{ ai_gen_id }}__faq-item summary {
+    padding: 14px 0;
+  }
+}
+
+@media(max-width: 480px) {
+  .ai-sensory-{{ ai_gen_id }}__cards {
+    grid-template-columns: 1fr;
+  }
+}
+{% endstyle %}
+
+<div class="ai-sensory-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+
+  {% if block.settings.left_decor_image != blank %}
+    <img
+      class="ai-sensory-{{ ai_gen_id }}__decor ai-sensory-{{ ai_gen_id }}__decor--left"
+      src="{{ block.settings.left_decor_image | image_url: width: 900 }}"
+      alt=""
+      loading="lazy"
+    >
+  {% endif %}
+
+  {% if block.settings.right_decor_image != blank %}
+    <img
+      class="ai-sensory-{{ ai_gen_id }}__decor ai-sensory-{{ ai_gen_id }}__decor--right"
+      src="{{ block.settings.right_decor_image | image_url: width: 900 }}"
+      alt=""
+      loading="lazy"
+    >
+  {% endif %}
+
+  <div class="ai-sensory-{{ ai_gen_id }}__inner">
+
+    <div class="ai-sensory-{{ ai_gen_id }}__layout">
+
+      <!-- LEFT COLUMN -->
+      <section class="ai-sensory-{{ ai_gen_id }}__left">
+
+        {% if block.settings.main_heading != blank %}
+          <h2 class="ai-sensory-{{ ai_gen_id }}__title">
+            {{ block.settings.main_heading | escape }}
+          </h2>
+        {% endif %}
+
+        <div class="ai-sensory-{{ ai_gen_id }}__cards">
+
+          <!-- CARD 1: PRODUCT DETAILS -->
+          <details class="ai-sensory-{{ ai_gen_id }}__card">
+
+            <summary class="ai-sensory-{{ ai_gen_id }}__summary">
+
+              {% if block.settings.icon_1 != blank %}
+                <img
+                  class="ai-sensory-{{ ai_gen_id }}__icon"
+                  src="{{ block.settings.icon_1 | image_url: width: 120 }}"
+                  alt=""
+                  loading="lazy"
+                >
+              {% endif %}
+
+              <div class="ai-sensory-{{ ai_gen_id }}__heading-content">
+                <p class="ai-sensory-{{ ai_gen_id }}__subheading">
+                  {{ block.settings.card_subheading_1 | escape }}
+                </p>
+
+                <h3 class="ai-sensory-{{ ai_gen_id }}__card-title">
+                  {{ block.settings.card_title_1 | escape }}
+                </h3>
+              </div>
+
+              <span
+                class="ai-sensory-{{ ai_gen_id }}__card-chevron"
+                aria-hidden="true"
+              ></span>
+
+            </summary>
+
+            <div class="ai-sensory-{{ ai_gen_id }}__content">
+
+              {% for field_key in archive_fields %}
+                {% if field_key == 'vendor' %}
+                  {% assign field_value = product.vendor %}
+                  {% assign field_type = 'single_line_text_field' %}
+                {% else %}
+                  {% assign field_metafield = product.metafields.custom[field_key] %}
+                  {% assign field_value = field_metafield.value %}
+                  {% assign field_type = field_metafield.type %}
+                {% endif %}
+
+                {% if field_value != blank %}
+                  {% assign field_label = field_key | replace: '_', ' ' | capitalize %}
+                  {% case field_key %}
+                    {% when 'vendor' %}{% assign field_label = 'Brand' %}
+                    {% when 'origin' %}
+                      {% if archive_category == 'crunch-collection' %}
+                        {% assign field_label = 'Made In' %}
+                      {% elsif archive_category == 'home-equipments' %}
+                        {% assign field_label = 'Origin' %}
+                      {% else %}
+                        {% assign field_label = 'Region' %}
+                      {% endif %}
+                    {% when 'product_format' %}{% assign field_label = 'Format' %}
+                    {% when 'operation_type' %}{% assign field_label = 'Operation Type' %}
+                    {% when 'operation_mode' %}{% assign field_label = 'Operation Mode' %}
+                    {% when 'machine_type' %}{% assign field_label = 'Machine Type' %}
+                    {% when 'filter_material' %}{% assign field_label = 'Filter Material' %}
+                    {% when 'filter_capacity' %}{% assign field_label = 'Filter Capacity' %}
+                    {% when 'boiler_capacity' %}{% assign field_label = 'Boiler Capacity' %}
+                    {% when 'serving_set' %}{% assign field_label = 'Serving Set' %}
+                    {% when 'blend' %}{% assign field_label = 'Coffee Blend' %}
+                    {% when 'coffee_quantity' %}{% assign field_label = 'Coffee Quantity' %}
+                    {% when 'pack_contents' %}{% assign field_label = 'Pack Contents' %}
+                    {% when 'tea_variety' %}{% assign field_label = 'Tea Variety' %}
+                  {% endcase %}
+
+                  <div class="ai-sensory-{{ ai_gen_id }}__field">
+                    <p class="ai-sensory-{{ ai_gen_id }}__label">{{ field_label | escape }}:</p>
+                    <p class="ai-sensory-{{ ai_gen_id }}__value">
+                      {% if field_type contains 'list.' %}
+                        {{ field_value | join: ', ' | escape }}
+                      {% elsif field_type == 'boolean' %}
+                        {% if field_value %}Yes{% else %}No{% endif %}
+                      {% elsif field_type == 'multi_line_text_field' %}
+                        {{ field_value | newline_to_br }}
+                      {% else %}
+                        {{ field_value | escape }}
+                      {% endif %}
+                    </p>
+                  </div>
+                {% endif %}
+              {% endfor %}
+
+              {% if archive_category == 'decoctions' or archive_category == 'filter-coffee' or archive_category == 'instant-coffee' or archive_category == 'crunch-collection' or archive_category == 'cold-beverages' %}
+                {% if block.settings.product_fssai != blank %}
+                  <div class="ai-sensory-{{ ai_gen_id }}__field">
+                    <p class="ai-sensory-{{ ai_gen_id }}__label">{{ block.settings.fssai_label | escape }}:</p>
+                    <p class="ai-sensory-{{ ai_gen_id }}__value">{{ block.settings.product_fssai | escape }}</p>
+                  </div>
+                {% endif %}
+              {% endif %}
+
+            </div>
+          </details>
+
+          <!-- CARD 2: TASTE PROFILE -->
+          {% if archive_show_taste %}
+          <details class="ai-sensory-{{ ai_gen_id }}__card">
+
+            <summary class="ai-sensory-{{ ai_gen_id }}__summary">
+
+              {% if block.settings.icon_2 != blank %}
+                <img
+                  class="ai-sensory-{{ ai_gen_id }}__icon"
+                  src="{{ block.settings.icon_2 | image_url: width: 120 }}"
+                  alt=""
+                  loading="lazy"
+                >
+              {% endif %}
+
+              <div class="ai-sensory-{{ ai_gen_id }}__heading-content">
+                <p class="ai-sensory-{{ ai_gen_id }}__subheading">
+                  {{ block.settings.card_subheading_2 | escape }}
+                </p>
+
+                <h3 class="ai-sensory-{{ ai_gen_id }}__card-title">
+                  {{ block.settings.card_title_2 | escape }}
+                </h3>
+              </div>
+
+              <span
+                class="ai-sensory-{{ ai_gen_id }}__card-chevron"
+                aria-hidden="true"
+              ></span>
+
+            </summary>
+
+            <div class="ai-sensory-{{ ai_gen_id }}__content ai-sensory-{{ ai_gen_id }}__taste-content">
+
+              {% if block.settings.show_roast_meter and roast_percentage != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__meter-wrap">
+
+                  <div class="ai-sensory-{{ ai_gen_id }}__meter">
+                    <span
+                      class="ai-sensory-{{ ai_gen_id }}__meter-fill"
+                      style="width: {{ roast_percentage }}%;"
+                    ></span>
+                  </div>
+
+                  {% if roast_strength != blank %}
+                    <p class="ai-sensory-{{ ai_gen_id }}__roast-label">
+                      {{ roast_strength | escape }}
+                    </p>
+                  {% endif %}
+
+                </div>
+              {% endif %}
+
+              {% if taste_tags != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__pills">
+
+                  {% for tag in taste_tags %}
+                    {% if tag != blank %}
+                      <span class="ai-sensory-{{ ai_gen_id }}__pill">
+                        {{ tag | escape }}
+                      </span>
+                    {% endif %}
+                  {% endfor %}
+
+                </div>
+              {% endif %}
+
+              {% if taste_description != blank %}
+                <p class="ai-sensory-{{ ai_gen_id }}__taste-description">
+                  {{ taste_description | newline_to_br }}
+                </p>
+              {% endif %}
+
+              {% if archive_category == 'hotel-equipments' and pack_description != blank %}
+                <p class="ai-sensory-{{ ai_gen_id }}__taste-description">
+                  {{ pack_description | newline_to_br }}
+                </p>
+              {% endif %}
+
+            </div>
+          </details>
+
+          {% endif %}
+
+          <!-- CARD 3: MANUFACTURER DETAILS - STATIC -->
+          <details class="ai-sensory-{{ ai_gen_id }}__card">
+
+            <summary class="ai-sensory-{{ ai_gen_id }}__summary">
+
+              {% if block.settings.icon_3 != blank %}
+                <img
+                  class="ai-sensory-{{ ai_gen_id }}__icon"
+                  src="{{ block.settings.icon_3 | image_url: width: 120 }}"
+                  alt=""
+                  loading="lazy"
+                >
+              {% endif %}
+
+              <div class="ai-sensory-{{ ai_gen_id }}__heading-content">
+                <p class="ai-sensory-{{ ai_gen_id }}__subheading">
+                  {{ block.settings.card_subheading_3 | escape }}
+                </p>
+
+                <h3 class="ai-sensory-{{ ai_gen_id }}__card-title">
+                  {{ block.settings.card_title_3 | escape }}
+                </h3>
+              </div>
+
+              <span
+                class="ai-sensory-{{ ai_gen_id }}__card-chevron"
+                aria-hidden="true"
+              ></span>
+
+            </summary>
+
+            <div class="ai-sensory-{{ ai_gen_id }}__content">
+
+              {% if block.settings.manufacturer_company != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__field">
+                  <p class="ai-sensory-{{ ai_gen_id }}__label">Company:</p>
+                  <p class="ai-sensory-{{ ai_gen_id }}__value">
+                    {{ block.settings.manufacturer_company | escape }}
+                  </p>
+                </div>
+              {% endif %}
+
+              {% if block.settings.factory_address != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__field">
+                  <p class="ai-sensory-{{ ai_gen_id }}__label">Factory:</p>
+                  <p class="ai-sensory-{{ ai_gen_id }}__value">
+                    {{ block.settings.factory_address | newline_to_br }}
+                  </p>
+                </div>
+              {% endif %}
+
+              {% if block.settings.manufacturer_fssai != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__field">
+                  <p class="ai-sensory-{{ ai_gen_id }}__label">FSSAI:</p>
+                  <p class="ai-sensory-{{ ai_gen_id }}__value">
+                    {{ block.settings.manufacturer_fssai | escape }}
+                  </p>
+                </div>
+              {% endif %}
+
+            </div>
+          </details>
+
+          <!-- CARD 4: CORPORATE DETAILS - STATIC -->
+          <details class="ai-sensory-{{ ai_gen_id }}__card">
+
+            <summary class="ai-sensory-{{ ai_gen_id }}__summary">
+
+              {% if block.settings.icon_4 != blank %}
+                <img
+                  class="ai-sensory-{{ ai_gen_id }}__icon"
+                  src="{{ block.settings.icon_4 | image_url: width: 120 }}"
+                  alt=""
+                  loading="lazy"
+                >
+              {% endif %}
+
+              <div class="ai-sensory-{{ ai_gen_id }}__heading-content">
+                <p class="ai-sensory-{{ ai_gen_id }}__subheading">
+                  {{ block.settings.card_subheading_4 | escape }}
+                </p>
+
+                <h3 class="ai-sensory-{{ ai_gen_id }}__card-title">
+                  {{ block.settings.card_title_4 | escape }}
+                </h3>
+              </div>
+
+              <span
+                class="ai-sensory-{{ ai_gen_id }}__card-chevron"
+                aria-hidden="true"
+              ></span>
+
+            </summary>
+
+            <div class="ai-sensory-{{ ai_gen_id }}__content">
+
+              {% if block.settings.corporate_company != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__field">
+                  <p class="ai-sensory-{{ ai_gen_id }}__label">Company:</p>
+                  <p class="ai-sensory-{{ ai_gen_id }}__value">
+                    {{ block.settings.corporate_company | escape }}
+                  </p>
+                </div>
+              {% endif %}
+
+              {% if block.settings.corporate_address != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__field">
+                  <p class="ai-sensory-{{ ai_gen_id }}__label">Address:</p>
+                  <p class="ai-sensory-{{ ai_gen_id }}__value">
+                    {{ block.settings.corporate_address | newline_to_br }}
+                  </p>
+                </div>
+              {% endif %}
+
+              {% if block.settings.corporate_email != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__field">
+                  <p class="ai-sensory-{{ ai_gen_id }}__label">Email:</p>
+                  <p class="ai-sensory-{{ ai_gen_id }}__value">
+                    {{ block.settings.corporate_email | escape }}
+                  </p>
+                </div>
+              {% endif %}
+
+              {% if block.settings.corporate_phone != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__field">
+                  <p class="ai-sensory-{{ ai_gen_id }}__label">Phone:</p>
+                  <p class="ai-sensory-{{ ai_gen_id }}__value">
+                    {{ block.settings.corporate_phone | escape }}
+                  </p>
+                </div>
+              {% endif %}
+
+            </div>
+          </details>
+
+        </div>
+
+      </section>
+
+      <!-- LEFT COLUMN: FAQ -->
+      <section class="ai-sensory-{{ ai_gen_id }}__faq">
+{% comment %} 
+        <p class="ai-sensory-{{ ai_gen_id }}__faq-subheading">
+          {{ block.settings.faq_subheading | default: 'Need to know' | escape }}
+        </p> {% endcomment %}
+
+        {% if block.settings.faq_heading != blank %}
+          <h2 class="ai-sensory-{{ ai_gen_id }}__faq-heading">
+            {{ block.settings.faq_heading | escape }}
+          </h2>
+        {% endif %}
+
+        {% for i in (1..5) %}
+          {% assign q_key = 'faq_question_' | append: i %}
+          {% assign a_key = 'faq_answer_' | append: i %}
+          {% assign question = block.settings[q_key] %}
+          {% assign answer = block.settings[a_key] %}
+
+          {% if question != blank %}
+            <details class="ai-sensory-{{ ai_gen_id }}__faq-item">
+
+              <summary>
+                <span>{{ question | escape }}</span>
+                <span class="ai-sensory-{{ ai_gen_id }}__chevron" aria-hidden="true"></span>
+              </summary>
+
+              {% if answer != blank %}
+                <div class="ai-sensory-{{ ai_gen_id }}__faq-answer">
+                  {{ answer }}
+                </div>
+              {% endif %}
+
+            </details>
+          {% endif %}
+        {% endfor %}
+
+      </section>
+
+    </div>
+  </div>
+</div>
+
+
+
+{% schema %}
+{
+  "name": "Sensory Archive",
+  "settings": [
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "info_width",
+      "label": "Details column width",
+      "min": 20,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Desktop vertical padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding",
+      "label": "Mobile vertical padding",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Card column gap",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "label": "Card row gap",
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "mobile_gap",
+      "label": "Mobile column gap",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_gap",
+      "label": "Mobile card column gap",
+      "min": 0,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_row_gap",
+      "label": "Mobile card row gap",
+      "min": 20,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 35
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "faq_font",
+      "label": "FAQ font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Section heading",
+      "default": "The Sensory Archive"
+    },
+    {
+      "type": "range",
+      "id": "main_heading_size",
+      "label": "Section heading size",
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "main_heading_color",
+      "label": "Section heading color",
+      "default": "#783A16"
+    },
+    {
+      "type": "text",
+      "id": "card_subheading_1",
+      "label": "Technical subheading",
+      "default": "Technical"
+    },
+    {
+      "type": "text",
+      "id": "card_title_1",
+      "label": "Technical title",
+      "default": "Origin & Composition"
+    },
+    {
+      "type": "text",
+      "id": "origin_label",
+      "label": "Origin label",
+      "default": "Region"
+    },
+    {
+      "type": "text",
+      "id": "composition_label",
+      "label": "Composition label",
+      "default": "Composition"
+    },
+    {
+      "type": "text",
+      "id": "format_label",
+      "label": "Format label",
+      "default": "Format"
+    },
+    {
+      "type": "text",
+      "id": "pack_label",
+      "label": "Pack label",
+      "default": "Pack"
+    },
+    {
+      "type": "text",
+      "id": "fssai_label",
+      "label": "FSSAI label",
+      "default": "FSSAI"
+    },
+    {
+      "type": "text",
+      "id": "product_fssai",
+      "label": "Product FSSAI number"
+    },
+    {
+      "type": "text",
+      "id": "card_subheading_2",
+      "label": "Sensory subheading",
+      "default": "Sensory"
+    },
+    {
+      "type": "text",
+      "id": "card_title_2",
+      "label": "Sensory title",
+      "default": "Taste Profile"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_roast_meter",
+      "label": "Show roast meter",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "card_subheading_3",
+      "label": "Manufacturer subheading",
+      "default": "Manufacturer"
+    },
+    {
+      "type": "text",
+      "id": "card_title_3",
+      "label": "Manufacturer title",
+      "default": "Manufacturer Details"
+    },
+    {
+      "type": "text",
+      "id": "manufacturer_company",
+      "label": "Manufacturer company",
+      "default": "Cothas Coffee Co."
+    },
+    {
+      "type": "textarea",
+      "id": "factory_address",
+      "label": "Factory address",
+      "default": "Plot No. 49, 1st Main Road, 3rd Phase,\nPeenya\nIndustrial Area, Bengaluru - 560058"
+    },
+    {
+      "type": "text",
+      "id": "manufacturer_fssai",
+      "label": "Manufacturer FSSAI",
+      "default": "10014043000955"
+    },
+    {
+      "type": "text",
+      "id": "card_subheading_4",
+      "label": "Corporate subheading",
+      "default": "Corporate"
+    },
+    {
+      "type": "text",
+      "id": "card_title_4",
+      "label": "Corporate title",
+      "default": "Seller & Corporate Office"
+    },
+    {
+      "type": "text",
+      "id": "corporate_company",
+      "label": "Corporate company",
+      "default": "Cothas Coffee Co."
+    },
+    {
+      "type": "textarea",
+      "id": "corporate_address",
+      "label": "Corporate address",
+      "default": "No. 609, 2nd Floor, 15th Cross, J.P. Nagar\n6th Phase, Bengaluru - 560078"
+    },
+    {
+      "type": "text",
+      "id": "corporate_email",
+      "label": "Corporate email",
+      "default": "customercare@cothas.com"
+    },
+    {
+      "type": "text",
+      "id": "corporate_phone",
+      "label": "Corporate phone",
+      "default": "+91 80 2839 5143"
+    },
+    {
+      "type": "text",
+      "id": "faq_subheading",
+      "label": "FAQ subheading",
+      "default": "Need to know"
+    },
+    {
+      "type": "text",
+      "id": "faq_heading",
+      "label": "FAQ heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "text",
+      "id": "faq_question_1",
+      "label": "Question 1",
+      "default": "How do I prepare Cothas Instant Coffee?"
+    },
+    {
+      "type": "richtext",
+      "id": "faq_answer_1",
+      "label": "Answer 1",
+      "default": "<p>Add coffee to hot water or milk and stir well.</p>"
+    },
+    {
+      "type": "text",
+      "id": "faq_question_2",
+      "label": "Question 2",
+      "default": "Can I make this with milk?"
+    },
+    {
+      "type": "richtext",
+      "id": "faq_answer_2",
+      "label": "Answer 2",
+      "default": "<p>Yes, prepare it with hot milk according to your preference.</p>"
+    },
+    {
+      "type": "text",
+      "id": "faq_question_3",
+      "label": "Question 3",
+      "default": "Can I use this to make cold coffee?"
+    },
+    {
+      "type": "richtext",
+      "id": "faq_answer_3",
+      "label": "Answer 3",
+      "default": "<p>Yes, dissolve the coffee and mix it with chilled milk or water.</p>"
+    },
+    {
+      "type": "text",
+      "id": "faq_question_4",
+      "label": "Question 4",
+      "default": "How should I store the coffee after opening?"
+    },
+    {
+      "type": "richtext",
+      "id": "faq_answer_4",
+      "label": "Answer 4",
+      "default": "<p>Keep it tightly sealed in a cool and dry place.</p>"
+    },
+    {
+      "type": "text",
+      "id": "faq_question_5",
+      "label": "Question 5",
+      "default": "Does Cothas offer free shipping?"
+    },
+    {
+      "type": "richtext",
+      "id": "faq_answer_5",
+      "label": "Answer 5",
+      "default": "<p>Please check the shipping details available during checkout.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_1",
+      "label": "Technical icon"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_2",
+      "label": "Sensory icon"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_3",
+      "label": "Manufacturer icon"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_4",
+      "label": "Corporate icon"
+    },
+    {
+      "type": "image_picker",
+      "id": "left_decor_image",
+      "label": "Left decorative image"
+    },
+    {
+      "type": "image_picker",
+      "id": "right_decor_image",
+      "label": "Right decorative image"
+    },
+    {
+      "type": "range",
+      "id": "decor_opacity",
+      "label": "Decorative image opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "decor_width",
+      "label": "Decorative image width",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "left_image_offset",
+      "label": "Left image horizontal position",
+      "min": -50,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "default": -10
+    },
+    {
+      "type": "range",
+      "id": "left_image_top",
+      "label": "Left image vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "right_image_offset",
+      "label": "Right image horizontal position",
+      "min": -50,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "default": -10
+    },
+    {
+      "type": "range",
+      "id": "right_image_top",
+      "label": "Right image vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Desktop icon size",
+      "min": 20,
+      "max": 70,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_icon_size",
+      "label": "Mobile icon size",
+      "min": 18,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Subheading size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "card_heading_size",
+      "label": "Card heading size",
+      "min": 16,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile card heading size",
+      "min": 14,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body text size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "meter_height",
+      "label": "Roast meter height",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "roast_label_size",
+      "label": "Roast label size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "pill_text_size",
+      "label": "Taste pill text size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "pill_padding_y",
+      "label": "Taste pill vertical padding",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "pill_padding_x",
+      "label": "Taste pill horizontal padding",
+      "min": 5,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+   {
+  "type": "range",
+  "id": "faq_padding",
+  "label": "FAQ padding",
+  "min": 10,
+  "max": 100,
+  "step": 2,
+  "unit": "px",
+  "default": 20
+},
+    {
+      "type": "range",
+      "id": "mobile_faq_padding",
+      "label": "Mobile FAQ padding",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "faq_radius",
+      "label": "FAQ corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "faq_subheading_size",
+      "label": "FAQ subheading size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "faq_heading_size",
+      "label": "FAQ heading size",
+      "min": 16,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "faq_question_size",
+      "label": "FAQ question size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "faq_answer_size",
+      "label": "FAQ answer size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "default": "#FBF6EF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#292929"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Tab subheading color",
+      "default": "#888888"
+    },
+    {
+      "type": "color",
+      "id": "card_heading_color",
+      "label": "Tab heading color",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Field label color",
+      "default": "#303030"
+    },
+    {
+      "type": "color",
+      "id": "value_color",
+      "label": "Field value color",
+      "default": "#888888"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Tab divider color",
+      "default": "#DDA76D"
+    },
+    {
+      "type": "color",
+      "id": "meter_background",
+      "label": "Roast meter background",
+      "default": "#D8D8D8"
+    },
+    {
+      "type": "color",
+      "id": "meter_gradient",
+      "label": "Roast meter gradient",
+      "default": "#F6A800"
+    },
+    {
+      "type": "color",
+      "id": "pill_background",
+      "label": "Taste pill background",
+      "default": "#FFF5E5"
+    },
+    {
+      "type": "color",
+      "id": "pill_border",
+      "label": "Taste pill border",
+      "default": "#E9D8BF"
+    },
+    {
+      "type": "color",
+      "id": "pill_text_color",
+      "label": "Taste pill text",
+      "default": "#292929"
+    },
+    {
+      "type": "range",
+      "id": "faq_background_opacity",
+      "label": "FAQ background opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 90
+    },
+    {
+      "type": "color",
+      "id": "faq_background",
+      "label": "FAQ background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "faq_subheading_color",
+      "label": "FAQ subheading color",
+      "default": "#888888"
+    },
+    {
+      "type": "color",
+      "id": "faq_heading_color",
+      "label": "FAQ heading color",
+      "default": "#783A16"
+    },
+    {
+      "type": "color",
+      "id": "faq_text_color",
+      "label": "FAQ text color",
+      "default": "#292929"
+    },
+    {
+      "type": "color",
+      "id": "faq_divider",
+      "label": "FAQ divider",
+      "default": "#DDA76D"
+    },
+    {
+      "type": "color",
+      "id": "chevron_color",
+      "label": "FAQ arrow color",
+      "default": "#A66A3D"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sensory Archive"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,996 @@
+
+{% doc %}
+  Customizable Hover Product Showcase
+  Three tabs, three products per tab.
+  Hero image moves upward on hover; product details reveal smoothly.
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-showcase-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: {{ block.settings.section_padding }}px 70px;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-showcase-{{ ai_gen_id }} *,
+  .ai-showcase-{{ ai_gen_id }} *::before,
+  .ai-showcase-{{ ai_gen_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* Tabs */
+  .ai-showcase-{{ ai_gen_id }}__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: {{ block.settings.content_width }}%;
+    max-width: 100%;
+    margin: 0 auto {{ block.settings.tabs_spacing }}px;
+    padding: 0 20px;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__tab {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 12px 8px;
+    border: 0;
+    background: transparent;
+    color: {{ block.settings.inactive_tab_color }};
+    font-family: inherit;
+    font-size: {{ block.settings.tab_font_size }}px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+    text-align: center;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__tab-label {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    padding-bottom: 15px;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__tab-label::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: {{ block.settings.accent_color }};
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__tab[aria-selected="true"] {
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__tab[aria-selected="true"]
+  .ai-showcase-{{ ai_gen_id }}__tab-label::after {
+    transform: scaleX(1);
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__tab:focus-visible,
+  .ai-showcase-{{ ai_gen_id }}__hero:focus-visible,
+  .ai-showcase-{{ ai_gen_id }}__details-link:focus-visible {
+    outline: 2px solid {{ block.settings.accent_color }};
+    outline-offset: 3px;
+  }
+
+  /* Panels and product grid */
+  .ai-showcase-{{ ai_gen_id }}__panel {
+    width: {{ block.settings.content_width }}%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__panel[hidden] {
+    display: none !important;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: {{ block.settings.column_gap }}px;
+    align-items: start;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__card {
+    min-width: 0;
+  }
+
+  /* Hero image */
+  .ai-showcase-{{ ai_gen_id }}__hero {
+    display: block;
+    width: 100%;
+    aspect-ratio: {{ block.settings.image_ratio }};
+    overflow: hidden;
+    background: {{ block.settings.image_background }};
+    color: inherit;
+    text-decoration: none;
+    transform: translateY(0);
+    transition: transform 0.4s cubic-bezier(.22, 1, .36, 1);
+    will-change: transform;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__hero img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: {{ block.settings.image_fit }};
+    object-position: center;
+    transition: transform 0.5s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ai-showcase-{{ ai_gen_id }}__card:hover
+    .ai-showcase-{{ ai_gen_id }}__hero {
+      transform: translateY(-25px);
+    }
+
+    {% if block.settings.enable_zoom %}
+      .ai-showcase-{{ ai_gen_id }}__card:hover
+      .ai-showcase-{{ ai_gen_id }}__hero img {
+        transform: scale(1.035);
+      }
+    {% endif %}
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__placeholder {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__placeholder svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Product information: smoothly reveals below the hero */
+  .ai-showcase-{{ ai_gen_id }}__details {
+    display: block;
+    max-height: 0;
+    margin-top: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition:
+      max-height 0.45s ease,
+      margin-top 0.35s ease,
+      opacity 0.3s ease,
+      transform 0.4s cubic-bezier(.22, 1, .36, 1),
+      visibility 0.3s ease;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ai-showcase-{{ ai_gen_id }}__card:hover
+    .ai-showcase-{{ ai_gen_id }}__details,
+    .ai-showcase-{{ ai_gen_id }}__card:focus-within
+    .ai-showcase-{{ ai_gen_id }}__details {
+      max-height: 220px;
+      margin-top: {{ block.settings.details_spacing }}px;
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+  }
+
+  /* Thumbnail left; product information and price right */
+  .ai-showcase-{{ ai_gen_id }}__details-link {
+    display: grid;
+    grid-template-columns: {{ block.settings.thumbnail_width }}px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__thumb {
+    display: block;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 100%;
+    height: {{ block.settings.thumbnail_height }}px;
+    padding: 5px;
+    border: 1px solid {{ block.settings.thumbnail_border }};
+    border-radius: {{ block.settings.thumbnail_radius }}px;
+    background: #fff;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__copy {
+    display: block;
+    min-width: 0;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__name {
+    display: block;
+    margin: 0;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.product_name_size }}px;
+    font-weight: 500;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__weight {
+    display: block;
+    margin-top: 4px;
+    color: {{ block.settings.secondary_text_color }};
+    font-size: {{ block.settings.weight_font_size }}px;
+    line-height: 1.4;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__price {
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+    margin: {{ block.settings.price_spacing }}px 0 0;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.price_font_size }}px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .ai-showcase-{{ ai_gen_id }}__empty {
+    padding: 24px;
+    background: {{ block.settings.image_background }};
+    text-align: center;
+  }
+
+  /* Touch devices: show details without requiring hover */
+  @media (hover: none), (pointer: coarse) {
+    .ai-showcase-{{ ai_gen_id }}__details {
+      max-height: none;
+      margin-top: {{ block.settings.details_spacing }}px;
+      overflow: visible;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      pointer-events: auto;
+      transition: none;
+    }
+  }
+
+  /* Mobile */
+  @media screen and (max-width: 749px) {
+    .ai-showcase-{{ ai_gen_id }} {
+      padding: {{ block.settings.mobile_section_padding }}px 0;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__tabs {
+      width: 100%;
+      padding: 0 8px;
+      margin-bottom: {{ block.settings.mobile_tabs_spacing }}px;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__tab {
+      padding: 10px 3px;
+      font-size: {{ block.settings.mobile_tab_font_size }}px;
+      letter-spacing: 0.01em;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__tab-label {
+      padding-bottom: 7px;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__panel {
+      width: 100%;
+      padding: 0 12px;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__grid {
+      grid-template-columns: repeat({{ block.settings.mobile_columns }}, minmax(0, 1fr));
+      gap: {{ block.settings.mobile_row_gap }}px {{ block.settings.mobile_column_gap }}px;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__details-link {
+      grid-template-columns: {{ block.settings.mobile_thumbnail_width }}px minmax(0, 1fr);
+      column-gap: 9px;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__thumb {
+      height: {{ block.settings.mobile_thumbnail_height }}px;
+      padding: 4px;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__name {
+      font-size: {{ block.settings.mobile_product_name_size }}px;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__weight {
+      font-size: {{ block.settings.mobile_weight_font_size }}px;
+    }
+
+    .ai-showcase-{{ ai_gen_id }}__price {
+      margin-top: 7px;
+      font-size: {{ block.settings.mobile_price_font_size }}px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-showcase-{{ ai_gen_id }}__hero,
+    .ai-showcase-{{ ai_gen_id }}__hero img,
+    .ai-showcase-{{ ai_gen_id }}__details,
+    .ai-showcase-{{ ai_gen_id }}__tab-label::after {
+      transition: none !important;
+    }
+  }
+{% endstyle %}
+
+<tabbed-showcase-{{ ai_gen_id }}
+  class="ai-showcase-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div
+    class="ai-showcase-{{ ai_gen_id }}__tabs"
+    role="tablist"
+    aria-label="Product categories"
+  >
+    {% for i in (1..3) %}
+      {% liquid
+        assign label_key = 'tab_' | append: i | append: '_label'
+        assign tab_label = block.settings[label_key]
+      %}
+
+      <button
+        class="ai-showcase-{{ ai_gen_id }}__tab"
+        type="button"
+        role="tab"
+        id="ai-showcase-tab-{{ ai_gen_id }}-{{ i }}"
+        aria-controls="ai-showcase-panel-{{ ai_gen_id }}-{{ i }}"
+        aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+        tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+      >
+        <span class="ai-showcase-{{ ai_gen_id }}__tab-label">
+          {{ tab_label | escape }}
+        </span>
+      </button>
+    {% endfor %}
+  </div>
+
+  {% for i in (1..3) %}
+    <div
+      class="ai-showcase-{{ ai_gen_id }}__panel"
+      id="ai-showcase-panel-{{ ai_gen_id }}-{{ i }}"
+      role="tabpanel"
+      aria-labelledby="ai-showcase-tab-{{ ai_gen_id }}-{{ i }}"
+      {% unless forloop.first %}hidden{% endunless %}
+    >
+      <div class="ai-showcase-{{ ai_gen_id }}__grid">
+        {% for j in (1..3) %}
+          {% liquid
+            assign hero_key = 'tab_' | append: i | append: '_hero_' | append: j
+            assign product_key = 'tab_' | append: i | append: '_product_' | append: j
+
+            assign hero_image = block.settings[hero_key]
+            assign selected_product = block.settings[product_key]
+            assign display_weight = blank
+            assign display_price = blank
+            assign thumbnail_class = 'ai-showcase-' | append: ai_gen_id | append: '__thumb'
+
+            if selected_product != blank
+              assign selected_variant = selected_product.selected_or_first_available_variant
+              assign display_weight = selected_product.metafields.custom.weight.value | default: selected_product.metafields.custom.weight
+
+              if display_weight == blank and selected_variant.weight > 0
+                assign display_weight = selected_variant.weight | weight_with_unit: selected_variant.weight_unit
+              endif
+
+              assign display_price = selected_variant.price
+            endif
+          %}
+
+          <article class="ai-showcase-{{ ai_gen_id }}__card">
+            {% if selected_product != blank %}
+              <a
+                class="ai-showcase-{{ ai_gen_id }}__hero"
+                href="{{ selected_product.url }}"
+                aria-label="{{ selected_product.title | escape }}"
+              >
+            {% else %}
+              <div class="ai-showcase-{{ ai_gen_id }}__hero">
+            {% endif %}
+
+              {% if hero_image != blank %}
+                {{
+                  hero_image
+                  | image_url: width: 1400
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '360, 540, 720, 900, 1200, 1400',
+                    alt: hero_image.alt
+                }}
+              {% elsif selected_product != blank and selected_product.featured_image != blank %}
+                {{
+                  selected_product.featured_image
+                  | image_url: width: 1400
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '360, 540, 720, 900, 1200, 1400',
+                    alt: selected_product.title
+                }}
+              {% else %}
+                <div class="ai-showcase-{{ ai_gen_id }}__placeholder">
+                  {{ 'product-1' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+
+            {% if selected_product != blank %}
+              </a>
+            {% else %}
+              </div>
+            {% endif %}
+
+            {% if selected_product != blank %}
+              <div class="ai-showcase-{{ ai_gen_id }}__details">
+                <a
+                  class="ai-showcase-{{ ai_gen_id }}__details-link"
+                  href="{{ selected_product.url }}"
+                >
+                  {% if selected_product.featured_image != blank %}
+                    {{
+                      selected_product.featured_image
+                      | image_url: width: 300
+                      | image_tag:
+                        class: thumbnail_class,
+                        loading: 'lazy',
+                        alt: selected_product.title
+                    }}
+                  {% else %}
+                    <span class="ai-showcase-{{ ai_gen_id }}__thumb">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </span>
+                  {% endif %}
+
+                  <span class="ai-showcase-{{ ai_gen_id }}__copy">
+                    <span class="ai-showcase-{{ ai_gen_id }}__name">
+                      {{ selected_product.title | escape }}
+                    </span>
+
+                    {% if display_weight != blank %}
+                      <span class="ai-showcase-{{ ai_gen_id }}__weight">
+                        {{ display_weight | escape }}
+                      </span>
+                    {% endif %}
+                  </span>
+
+                  <span class="ai-showcase-{{ ai_gen_id }}__price">
+                    {{ display_price | money }}
+                  </span>
+                </a>
+              </div>
+            {% else %}
+              <div class="ai-showcase-{{ ai_gen_id }}__empty">
+                Select a product for this column in the Theme Editor.
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</tabbed-showcase-{{ ai_gen_id }}>
+
+<script>
+  (function () {
+    const tagName = 'tabbed-showcase-{{ ai_gen_id }}';
+
+    if (customElements.get(tagName)) return;
+
+    class TabbedShowcase extends HTMLElement {
+      connectedCallback() {
+        if (this.initialized) return;
+        this.initialized = true;
+
+        this.tabs = Array.from(this.querySelectorAll('[role="tab"]'));
+
+        this.tabs.forEach((tab, index) => {
+          tab.addEventListener('click', () => this.activate(index));
+
+          tab.addEventListener('keydown', (event) => {
+            let nextIndex = index;
+
+            if (event.key === 'ArrowRight') {
+              nextIndex = (index + 1) % this.tabs.length;
+            } else if (event.key === 'ArrowLeft') {
+              nextIndex = (index - 1 + this.tabs.length) % this.tabs.length;
+            } else if (event.key === 'Home') {
+              nextIndex = 0;
+            } else if (event.key === 'End') {
+              nextIndex = this.tabs.length - 1;
+            } else {
+              return;
+            }
+
+            event.preventDefault();
+            this.activate(nextIndex);
+            this.tabs[nextIndex].focus();
+          });
+        });
+      }
+
+      activate(activeIndex) {
+        this.tabs.forEach((tab, index) => {
+          const selected = index === activeIndex;
+          const panelId = tab.getAttribute('aria-controls');
+          const panel = this.querySelector('#' + CSS.escape(panelId));
+
+          tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+          tab.tabIndex = selected ? 0 : -1;
+
+          if (panel) panel.hidden = !selected;
+        });
+      }
+    }
+
+    customElements.define(tagName, TabbedShowcase);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hover product showcase",
+  "tag": null,
+  "settings": [
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Content width",
+      "min": 60,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 95
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Desktop section padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding",
+      "label": "Mobile section padding",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "tabs_spacing",
+      "label": "Space below tabs",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_tabs_spacing",
+      "label": "Mobile space below tabs",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Desktop column gap",
+      "min": 8,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_row_gap",
+      "label": "Mobile row gap",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_column_gap",
+      "label": "Mobile column gap",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Hero image ratio",
+      "options": [
+        { "value": "1 / 1", "label": "Square" },
+        { "value": "4 / 3", "label": "Landscape 4:3" },
+        { "value": "3 / 2", "label": "Landscape 3:2" },
+        { "value": "16 / 9", "label": "Wide 16:9" },
+        { "value": "3 / 4", "label": "Portrait 3:4" }
+      ],
+      "default": "4 / 3"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Hero image fitting",
+      "options": [
+        { "value": "cover", "label": "Cover" },
+        { "value": "contain", "label": "Contain" },
+        { "value": "fill", "label": "Stretch" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_zoom",
+      "label": "Zoom image on hover",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "details_spacing",
+      "label": "Space above product details",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_width",
+      "label": "Desktop thumbnail width",
+      "min": 40,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_height",
+      "label": "Desktop thumbnail height",
+      "min": 48,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "mobile_thumbnail_width",
+      "label": "Mobile thumbnail width",
+      "min": 32,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_thumbnail_height",
+      "label": "Mobile thumbnail height",
+      "min": 40,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_radius",
+      "label": "Thumbnail corner radius",
+      "min": 0,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "thumbnail_border",
+      "label": "Thumbnail border",
+      "default": "#e6e0d8"
+    },
+    {
+      "type": "range",
+      "id": "tab_font_size",
+      "label": "Desktop tab font size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_tab_font_size",
+      "label": "Mobile tab font size",
+      "min": 9,
+      "max": 14,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "product_name_size",
+      "label": "Desktop product name size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_name_size",
+      "label": "Mobile product name size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "weight_font_size",
+      "label": "Desktop weight font size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_weight_font_size",
+      "label": "Mobile weight font size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "price_spacing",
+      "label": "Space above price",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "price_font_size",
+      "label": "Desktop price font size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_price_font_size",
+      "label": "Mobile price font size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Mobile product columns",
+      "options": [
+        { "value": "1", "label": "One column" },
+        { "value": "2", "label": "Two columns" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#faf6ef"
+    },
+    {
+      "type": "color",
+      "id": "image_background",
+      "label": "Image background",
+      "default": "#f1ece4"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Product text",
+      "default": "#191919"
+    },
+    {
+      "type": "color",
+      "id": "secondary_text_color",
+      "label": "Weight text",
+      "default": "#858585"
+    },
+    {
+      "type": "color",
+      "id": "inactive_tab_color",
+      "label": "Inactive tab text",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Active tab underline",
+      "default": "#e53945"
+    },
+    {
+      "type": "header",
+      "content": "Tab 1"
+    },
+    {
+      "type": "text",
+      "id": "tab_1_label",
+      "label": "Tab title",
+      "default": "Best Selling Coffees"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_1_hero_1",
+      "label": "Column 1 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_1_product_1",
+      "label": "Column 1 product"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_1_hero_2",
+      "label": "Column 2 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_1_product_2",
+      "label": "Column 2 product"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_1_hero_3",
+      "label": "Column 3 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_1_product_3",
+      "label": "Column 3 product"
+    },
+    {
+      "type": "header",
+      "content": "Tab 2"
+    },
+    {
+      "type": "text",
+      "id": "tab_2_label",
+      "label": "Tab title",
+      "default": "Most Loved Products"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_2_hero_1",
+      "label": "Column 1 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_2_product_1",
+      "label": "Column 1 product"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_2_hero_2",
+      "label": "Column 2 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_2_product_2",
+      "label": "Column 2 product"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_2_hero_3",
+      "label": "Column 3 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_2_product_3",
+      "label": "Column 3 product"
+    },
+    {
+      "type": "header",
+      "content": "Tab 3"
+    },
+    {
+      "type": "text",
+      "id": "tab_3_label",
+      "label": "Tab title",
+      "default": "Customer Favorites"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_3_hero_1",
+      "label": "Column 1 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_3_product_1",
+      "label": "Column 1 product"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_3_hero_2",
+      "label": "Column 2 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_3_product_2",
+      "label": "Column 2 product"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_3_hero_3",
+      "label": "Column 3 hero image"
+    },
+    {
+      "type": "product",
+      "id": "tab_3_product_3",
+      "label": "Column 3 product"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hover product showcase"
+    }
+  ]
+}
+{% endschema %}

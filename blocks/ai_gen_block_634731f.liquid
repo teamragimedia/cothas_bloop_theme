@@ -1,0 +1,559 @@
+{% doc %}
+  @prompt
+    Horizontal timeline with an editable centered eyebrow and two-line gradient main heading.
+    Heading font family, size, style, weight, alignment and colors are editable.
+    Each milestone has its own settings group: year, icon image, subheading, heading, description.
+    Left: line-art icon, subheading and milestone text. Right: fixed decorative image.
+    Bottom: evenly spaced year pills over a continuous fine ruler with a long tick under each pill.
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign slot_count = 15 %}
+
+{% style %}
+  {{ block.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ block.settings.body_font | font_face: font_display: 'swap' }}
+
+  .ai-timeline-{{ ai_gen_id }} {
+    display:block;
+    position:relative;
+    left:50%;
+    transform:translateX(-50%);
+    width:100vw;
+    max-width:100vw;
+    box-sizing:border-box;
+    margin:0;
+    padding:{{ block.settings.padding_top }}px {{ block.settings.desktop_padding_right }}px {{ block.settings.padding_bottom }}px {{ block.settings.desktop_padding_left }}px;
+    color:{{ block.settings.text_color }};
+    overflow:hidden;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__intro {
+    text-align:center;
+    margin:0 auto {{ block.settings.heading_bottom_spacing }}px;
+    max-width:{{ block.settings.heading_max_width }}px;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__eyebrow {
+    display:block;
+    margin:0 0 {{ block.settings.eyebrow_spacing }}px;
+    color:{{ block.settings.eyebrow_color }};
+    font-family:{{ block.settings.body_font.family }},{{ block.settings.body_font.fallback_families }};
+    font-size:{{ block.settings.eyebrow_size }}px;
+    font-weight:{{ block.settings.eyebrow_weight }};
+    font-style:{{ block.settings.eyebrow_style }};
+    letter-spacing:{{ block.settings.eyebrow_letter_spacing }}px;
+    line-height:1.3;
+    text-transform:uppercase;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__main-heading {
+    margin:0;
+    color:{{ block.settings.main_heading_color }};
+    font-family:{{ block.settings.heading_font.family }},{{ block.settings.heading_font.fallback_families }};
+    font-size:{{ block.settings.main_heading_size }}px;
+    font-weight:{{ block.settings.main_heading_weight }};
+    font-style:{{ block.settings.main_heading_style }};
+    line-height:{{ block.settings.main_heading_line_height }};
+    letter-spacing:{{ block.settings.main_heading_letter_spacing }}px;
+  }
+
+  /* Each line gets its own left-to-right gradient, like the reference. */
+  .ai-timeline-{{ ai_gen_id }}__main-heading-line {
+    display:block;
+    width:fit-content;
+    margin:0 auto;
+    color:{{ block.settings.main_heading_color }};
+    background-image:linear-gradient(90deg,{{ block.settings.main_heading_color }} 0%,{{ block.settings.main_heading_color_end }} 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  /* Light full-width line with a short darker accent at the left. */
+  .ai-timeline-{{ ai_gen_id }}__top-divider {
+    position:relative;
+    width:100%;
+    height:1px;
+    background:{{ block.settings.divider_color }};
+    margin:0;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__top-divider::before {
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    width:{{ block.settings.divider_accent_width }}px;
+    height:1px;
+    background:{{ block.settings.divider_accent_color }};
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__layout {
+    position:relative;
+    display:block;
+    min-height:{{ block.settings.content_min_height }}px;
+    padding-top:{{ block.settings.content_top_spacing }}px;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__copy {
+    max-width:{{ block.settings.copy_max_width }}px;
+    text-align:{{ block.settings.text_alignment }};
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__icon {
+    display:block;
+    width:{{ block.settings.icon_size }}px;
+    margin-bottom:18px;
+    color:{{ block.settings.icon_color }};
+    {% if block.settings.text_alignment == 'center' %}margin-left:auto;margin-right:auto;{% elsif block.settings.text_alignment == 'right' %}margin-left:auto;{% endif %}
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__icon svg,
+  .ai-timeline-{{ ai_gen_id }}__icon img {
+    display:block;
+    width:100%;
+    height:auto;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__subtitle {
+    margin:0 0 10px;
+    color:{{ block.settings.subheading_color }};
+    font-family:{{ block.settings.body_font.family }},{{ block.settings.body_font.fallback_families }};
+    font-size:{{ block.settings.subheading_size }}px;
+    font-style:{{ block.settings.subheading_style }};
+    line-height:1.4;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__title {
+    margin:0;
+    color:{{ block.settings.heading_color }};
+    font-family:{{ block.settings.body_font.family }},{{ block.settings.body_font.fallback_families }};
+    font-size:{{ block.settings.heading_size }}px;
+    font-weight:{{ block.settings.milestone_heading_weight }};
+    font-style:{{ block.settings.heading_style }};
+    line-height:1.25;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__description {
+    margin:12px 0 0;
+    font-family:{{ block.settings.body_font.family }},{{ block.settings.body_font.fallback_families }};
+    font-size:{{ block.settings.body_size }}px;
+    line-height:1.6;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__description:empty { display:none; }
+
+  /* Decorative cluster: sits at the far right edge, starting at the divider. */
+  .ai-timeline-{{ ai_gen_id }}__cluster {
+    position:absolute;
+    right:-{{ block.settings.desktop_padding_right }}px;
+    top:0;
+    width:128px;
+    height:130px;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__cluster img {
+    display:block;
+    width:auto;
+    height:100%;
+    max-width:none;
+    margin-left:auto;
+    object-fit:contain;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__navigator { margin-top:{{ block.settings.navigator_top_spacing }}px; }
+
+  .ai-timeline-{{ ai_gen_id }}__year-scroll {
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:4px 2px 14px;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__year-scroll::-webkit-scrollbar { display:none; }
+
+  .ai-timeline-{{ ai_gen_id }}__year-track {
+    display:flex;
+    min-width:100%;
+    width:100%;
+    position:relative;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__year-stop {
+    position:relative;
+    flex:1 0 0;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__year {
+    position:relative;
+    z-index:1;
+    flex:0 0 auto;
+    min-width:54px;
+    border:1px solid {{ block.settings.button_border_color }};
+    border-radius:{{ block.settings.button_radius }}px;
+    padding:5px 14px;
+    background:transparent;
+    color:{{ block.settings.button_text_color }};
+    font:inherit;
+    font-family:{{ block.settings.body_font.family }},{{ block.settings.body_font.fallback_families }};
+    font-size:{{ block.settings.year_size }}px;
+    line-height:1.3;
+    cursor:pointer;
+    white-space:nowrap;
+    scroll-snap-align:center;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__year[aria-pressed="true"] {
+    background:{{ block.settings.button_active_color }};
+    border-color:{{ block.settings.button_active_color }};
+    color:{{ block.settings.button_active_text }};
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__year:focus-visible {
+    outline:2px solid {{ block.settings.button_active_color }};
+    outline-offset:3px;
+  }
+
+  /* Continuous fine ruler: no baseline, small ticks every 6px. */
+  .ai-timeline-{{ ai_gen_id }}__ruler-segment {
+    position:relative;
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    height:18px;
+    margin-top:12px;
+    background-image:linear-gradient(to right,{{ block.settings.line_color }} 0,{{ block.settings.line_color }} 1px,transparent 1px);
+    background-size:6px 8px;
+    background-position:center top;
+    background-repeat:repeat-x;
+  }
+
+  /* One long tick exactly at the centre of each year pill. */
+  .ai-timeline-{{ ai_gen_id }}__ruler-segment::before {
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    transform:translateX(-50%);
+    width:1px;
+    height:16px;
+    background:{{ block.settings.line_color }};
+    z-index:3;
+    transition:background-color .2s ease, width .2s ease;
+  }
+
+  .ai-timeline-{{ ai_gen_id }}__year-stop:first-child .ai-timeline-{{ ai_gen_id }}__ruler-segment { background-position:left top; }
+
+  .ai-timeline-{{ ai_gen_id }}__year-stop.is-active .ai-timeline-{{ ai_gen_id }}__ruler-segment::before {
+    width:2px;
+    background:{{ block.settings.button_active_color }};
+  }
+
+  @media(max-width:749px) {
+    .ai-timeline-{{ ai_gen_id }} {
+      width:100vw;
+      max-width:100vw;
+      padding-left:{{ block.settings.mobile_padding_left }}px;
+      padding-right:{{ block.settings.mobile_padding_right }}px;
+    }
+    .ai-timeline-{{ ai_gen_id }}__intro { margin-bottom:{{ block.settings.mobile_heading_bottom_spacing }}px; }
+    .ai-timeline-{{ ai_gen_id }}__main-heading { font-size:{{ block.settings.mobile_main_heading_size }}px; }
+    .ai-timeline-{{ ai_gen_id }}__title { font-size:{{ block.settings.mobile_heading_size }}px; }
+    .ai-timeline-{{ ai_gen_id }}__cluster {
+      position:relative;
+      right:-{{ block.settings.mobile_padding_right }}px;
+      margin:20px 0 0 auto;
+    }
+    .ai-timeline-{{ ai_gen_id }}__year-track { width:max-content; min-width:100%; }
+    .ai-timeline-{{ ai_gen_id }}__year-stop { flex:0 0 74px; }
+    .ai-timeline-{{ ai_gen_id }}__year-scroll { scroll-snap-type:x proximity; }
+  }
+{% endstyle %}
+
+<timeline-display-{{ ai_gen_id }} class="ai-timeline-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-timeline-{{ ai_gen_id }}__intro">
+    {% if block.settings.eyebrow != blank %}
+      <span class="ai-timeline-{{ ai_gen_id }}__eyebrow">{{ block.settings.eyebrow | escape }}</span>
+    {% endif %}
+    {% if block.settings.main_heading_line_1 != blank or block.settings.main_heading_line_2 != blank %}
+      <h2 class="ai-timeline-{{ ai_gen_id }}__main-heading">
+        {% if block.settings.main_heading_line_1 != blank %}
+          <span class="ai-timeline-{{ ai_gen_id }}__main-heading-line">{{ block.settings.main_heading_line_1 | escape }}</span>
+        {% endif %}
+        {% if block.settings.main_heading_line_2 != blank %}
+          <span class="ai-timeline-{{ ai_gen_id }}__main-heading-line">{{ block.settings.main_heading_line_2 | escape }}</span>
+        {% endif %}
+      </h2>
+    {% endif %}
+  </div>
+
+  {% if block.settings.show_divider %}
+    <div class="ai-timeline-{{ ai_gen_id }}__top-divider"></div>
+  {% endif %}
+
+  <div class="ai-timeline-{{ ai_gen_id }}__layout">
+    <div class="ai-timeline-{{ ai_gen_id }}__copy" aria-live="polite">
+      <span class="ai-timeline-{{ ai_gen_id }}__icon" aria-hidden="true">
+          <img data-icon-img src="" alt="" hidden>
+          <svg data-icon-default viewBox="0 0 56 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 3h38l5 15H4L9 3Z"/>
+            <path d="M4 18c0 3 2.5 5 5.5 5S15 21 15 18c0 3 2.5 5 5.5 5S26 21 26 18c0 3 2.5 5 5.5 5S37 21 37 18c0 3 2.5 5 5.5 5S52 21 52 18"/>
+            <path d="M8 23v22M48 23v22M3 45h50"/>
+            <rect x="29" y="28" width="13" height="17"/>
+            <path d="M12 30h12v8H12z"/>
+            <path d="M28 8.5c-2 2.4-3 4-3 5.5a3 3 0 0 0 6 0c0-1.500-1-3.100-3-5.500Z"/>
+            <path d="M28 14v1.500"/>
+          </svg>
+      </span>
+      <p class="ai-timeline-{{ ai_gen_id }}__subtitle" data-subtitle></p>
+      <h3 class="ai-timeline-{{ ai_gen_id }}__title" data-title></h3>
+      <div class="ai-timeline-{{ ai_gen_id }}__description" data-description></div>
+    </div>
+
+    <div class="ai-timeline-{{ ai_gen_id }}__cluster" aria-hidden="true">
+      {% if block.settings.image %}
+        <img src="{{ block.settings.image | image_url: width: 800 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy" width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}">
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ai-timeline-{{ ai_gen_id }}__navigator">
+    <div class="ai-timeline-{{ ai_gen_id }}__year-scroll" role="group" aria-label="Timeline years" tabindex="0">
+      <div class="ai-timeline-{{ ai_gen_id }}__year-track">
+        {% assign emitted = 0 %}
+        {% for i in (1..slot_count) %}
+          {% assign year_key = 'year_' | append: i %}
+          {% assign year = block.settings[year_key] | strip %}
+          {% if year != blank %}
+            <div class="ai-timeline-{{ ai_gen_id }}__year-stop{% if emitted == 0 %} is-active{% endif %}">
+              <button type="button" class="ai-timeline-{{ ai_gen_id }}__year" aria-pressed="{% if emitted == 0 %}true{% else %}false{% endif %}" data-index="{{ emitted }}">{{ year | escape }}</button>
+              <span class="ai-timeline-{{ ai_gen_id }}__ruler-segment" aria-hidden="true"></span>
+            </div>
+            {% assign emitted = emitted | plus: 1 %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-milestones>
+    [{% assign emitted = 0 %}{% for i in (1..slot_count) %}{% assign year_key = 'year_' | append: i %}{% assign sub_key = 'subheading_' | append: i %}{% assign head_key = 'heading_' | append: i %}{% assign desc_key = 'description_' | append: i %}{% assign icon_key = 'icon_' | append: i %}{% assign year = block.settings[year_key] | strip %}{% if year != blank %}{% if emitted > 0 %},{% endif %}{% assign icon_img = block.settings[icon_key] %}{"year":{{ year | json }},"subtitle":{{ block.settings[sub_key] | default: '' | strip | json }},"title":{{ block.settings[head_key] | default: '' | strip | json }},"description":{{ block.settings[desc_key] | default: '' | strip | json }},"icon":{% if icon_img %}{{ icon_img | image_url: width: 240 | json }}{% else %}""{% endif %}}{% assign emitted = emitted | plus: 1 %}{% endif %}{% endfor %}]
+  </script>
+</timeline-display-{{ ai_gen_id }}>
+
+<script>
+  (function(){
+    const tag='timeline-display-{{ ai_gen_id }}';
+    if(customElements.get(tag)) return;
+    class TimelineDisplay extends HTMLElement{
+      connectedCallback(){
+        const data=this.querySelector('[data-milestones]');
+        if(!data)return;
+        let milestones=[];
+        try{milestones=JSON.parse(data.textContent)}catch(e){return}
+        const buttons=this.querySelectorAll('.ai-timeline-{{ ai_gen_id }}__year');
+        const subtitle=this.querySelector('[data-subtitle]');
+        const title=this.querySelector('[data-title]');
+        const description=this.querySelector('[data-description]');
+        const iconImg=this.querySelector('[data-icon-img]');
+        const iconDefault=this.querySelector('[data-icon-default]');
+        const update=(index)=>{
+          const item=milestones[index];
+          if(!item)return;
+          subtitle.textContent=item.subtitle;
+          title.textContent=item.title;
+          description.textContent=item.description;
+          if(item.icon){iconImg.src=item.icon;iconImg.hidden=false;iconDefault.style.display='none';}
+          else{iconImg.hidden=true;iconDefault.style.display='';}
+          buttons.forEach((button,i)=>{
+            button.setAttribute('aria-pressed',i===index?'true':'false');
+            const stop=button.closest('.ai-timeline-{{ ai_gen_id }}__year-stop');
+            if(stop) stop.classList.toggle('is-active',i===index);
+          });
+        };
+        buttons.forEach((button,index)=>button.addEventListener('click',()=>{
+          update(index);
+          button.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+        }));
+        if(buttons.length)update(0);
+      }
+    }
+    customElements.define(tag,TimelineDisplay);
+  })();
+</script>
+
+{% schema %}
+{
+  "name":"Horizontal timeline",
+  "settings":[
+    {"type":"header","content":"Main heading"},
+    {"type":"text","id":"eyebrow","label":"Small heading / eyebrow","default":"OUR STORY"},
+    {"type":"text","id":"main_heading_line_1","label":"Main heading — line 1","default":"The Coffee"},
+    {"type":"text","id":"main_heading_line_2","label":"Main heading — line 2","default":"A New Nation woke up to"},
+    {"type":"font_picker","id":"heading_font","label":"Main heading font","default":"playfair_display_n7"},
+    {"type":"font_picker","id":"body_font","label":"Body, milestone text and small text font","default":"assistant_n4"},
+    {"type":"select","id":"main_heading_style","label":"Main heading font style","options":[{"value":"normal","label":"Regular"},{"value":"italic","label":"Italic"}],"default":"normal"},
+    {"type":"range","id":"main_heading_weight","label":"Main heading font weight","min":400,"max":700,"step":100,"default":600},
+    {"type":"range","id":"main_heading_size","label":"Main heading desktop size","min":28,"max":96,"step":2,"unit":"px","default":42},
+    {"type":"range","id":"mobile_main_heading_size","label":"Main heading mobile size","min":22,"max":60,"step":2,"unit":"px","default":32},
+    {"type":"range","id":"main_heading_line_height","label":"Main heading line height","min":0.9,"max":1.5,"step":0.1,"default":1.2},
+    {"type":"range","id":"main_heading_letter_spacing","label":"Main heading letter spacing","min":-3,"max":3,"step":0.5,"unit":"px","default":0},
+    {"type":"range","id":"heading_max_width","label":"Heading maximum width","min":400,"max":1200,"step":20,"unit":"px","default":900},
+    {"type":"range","id":"heading_bottom_spacing","label":"Space below main heading","min":10,"max":100,"step":5,"unit":"px","default":35},
+    {"type":"range","id":"mobile_heading_bottom_spacing","label":"Mobile space below heading","min":10,"max":70,"step":5,"unit":"px","default":25},
+    {"type":"range","id":"eyebrow_size","label":"Eyebrow font size","min":10,"max":24,"step":1,"unit":"px","default":12},
+    {"type":"range","id":"eyebrow_weight","label":"Eyebrow font weight","min":400,"max":700,"step":100,"default":500},
+    {"type":"select","id":"eyebrow_style","label":"Eyebrow font style","options":[{"value":"normal","label":"Regular"},{"value":"italic","label":"Italic"}],"default":"normal"},
+    {"type":"range","id":"eyebrow_letter_spacing","label":"Eyebrow letter spacing","min":0,"max":4,"step":0.5,"unit":"px","default":0.5},
+    {"type":"range","id":"eyebrow_spacing","label":"Space below eyebrow","min":2,"max":24,"step":1,"unit":"px","default":8},
+    {"type":"color","id":"eyebrow_color","label":"Eyebrow color","default":"#A96B35"},
+    {"type":"color","id":"main_heading_color","label":"Main heading color (gradient start)","default":"#5B392D"},
+    {"type":"color","id":"main_heading_color_end","label":"Main heading color (gradient end)","default":"#A97B63"},
+    {"type":"checkbox","id":"show_divider","label":"Show divider below heading","default":true},
+    {"type":"color","id":"divider_color","label":"Divider color","default":"#EADFD6"},
+    {"type":"color","id":"divider_accent_color","label":"Divider accent color","default":"#795443"},
+    {"type":"range","id":"divider_accent_width","label":"Divider accent width","min":0,"max":200,"step":2,"unit":"px","default":58},
+    {"type":"range","id":"content_top_spacing","label":"Space above timeline content","min":0,"max":80,"step":1,"unit":"px","default":28},
+    {"type":"range","id":"content_min_height","label":"Content minimum height","min":80,"max":400,"step":10,"unit":"px","default":130},
+    {"type":"range","id":"navigator_top_spacing","label":"Space above year buttons","min":0,"max":80,"step":1,"unit":"px","default":20},
+
+    {"type":"header","content":"Milestones"},
+    {"type":"paragraph","content":"Each milestone has its own slot below (up to 15). Leave the year empty to hide a slot."},
+    {"type":"header","content":"Milestone 1"},
+    {"type":"text","id":"year_1","label":"Year","default":"1949"},
+    {"type":"image_picker","id":"icon_1","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_1","label":"Subheading","default":"Where it all began"},
+    {"type":"textarea","id":"heading_1","label":"Heading text","default":"Sri Krishnaiah Chetty establishes his first and second coffee shops."},
+    {"type":"textarea","id":"description_1","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 2"},
+    {"type":"text","id":"year_2","label":"Year","default":"1969"},
+    {"type":"image_picker","id":"icon_2","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_2","label":"Subheading"},
+    {"type":"textarea","id":"heading_2","label":"Heading text"},
+    {"type":"textarea","id":"description_2","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 3"},
+    {"type":"text","id":"year_3","label":"Year","default":"1973"},
+    {"type":"image_picker","id":"icon_3","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_3","label":"Subheading"},
+    {"type":"textarea","id":"heading_3","label":"Heading text"},
+    {"type":"textarea","id":"description_3","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 4"},
+    {"type":"text","id":"year_4","label":"Year","default":"1979"},
+    {"type":"image_picker","id":"icon_4","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_4","label":"Subheading"},
+    {"type":"textarea","id":"heading_4","label":"Heading text"},
+    {"type":"textarea","id":"description_4","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 5"},
+    {"type":"text","id":"year_5","label":"Year","default":"1984"},
+    {"type":"image_picker","id":"icon_5","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_5","label":"Subheading"},
+    {"type":"textarea","id":"heading_5","label":"Heading text"},
+    {"type":"textarea","id":"description_5","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 6"},
+    {"type":"text","id":"year_6","label":"Year","default":"2004"},
+    {"type":"image_picker","id":"icon_6","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_6","label":"Subheading"},
+    {"type":"textarea","id":"heading_6","label":"Heading text"},
+    {"type":"textarea","id":"description_6","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 7"},
+    {"type":"text","id":"year_7","label":"Year","default":"2007"},
+    {"type":"image_picker","id":"icon_7","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_7","label":"Subheading"},
+    {"type":"textarea","id":"heading_7","label":"Heading text"},
+    {"type":"textarea","id":"description_7","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 8"},
+    {"type":"text","id":"year_8","label":"Year","default":"2013"},
+    {"type":"image_picker","id":"icon_8","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_8","label":"Subheading"},
+    {"type":"textarea","id":"heading_8","label":"Heading text"},
+    {"type":"textarea","id":"description_8","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 9"},
+    {"type":"text","id":"year_9","label":"Year","default":"2014"},
+    {"type":"image_picker","id":"icon_9","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_9","label":"Subheading"},
+    {"type":"textarea","id":"heading_9","label":"Heading text"},
+    {"type":"textarea","id":"description_9","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 10"},
+    {"type":"text","id":"year_10","label":"Year","default":"2015"},
+    {"type":"image_picker","id":"icon_10","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_10","label":"Subheading"},
+    {"type":"textarea","id":"heading_10","label":"Heading text"},
+    {"type":"textarea","id":"description_10","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 11"},
+    {"type":"text","id":"year_11","label":"Year","default":"2016"},
+    {"type":"image_picker","id":"icon_11","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_11","label":"Subheading"},
+    {"type":"textarea","id":"heading_11","label":"Heading text"},
+    {"type":"textarea","id":"description_11","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 12"},
+    {"type":"text","id":"year_12","label":"Year","default":"2018"},
+    {"type":"image_picker","id":"icon_12","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_12","label":"Subheading"},
+    {"type":"textarea","id":"heading_12","label":"Heading text"},
+    {"type":"textarea","id":"description_12","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 13"},
+    {"type":"text","id":"year_13","label":"Year","default":"2019"},
+    {"type":"image_picker","id":"icon_13","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_13","label":"Subheading"},
+    {"type":"textarea","id":"heading_13","label":"Heading text"},
+    {"type":"textarea","id":"description_13","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 14"},
+    {"type":"text","id":"year_14","label":"Year","default":"2020"},
+    {"type":"image_picker","id":"icon_14","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_14","label":"Subheading"},
+    {"type":"textarea","id":"heading_14","label":"Heading text"},
+    {"type":"textarea","id":"description_14","label":"Description (optional)"},
+    {"type":"header","content":"Milestone 15"},
+    {"type":"text","id":"year_15","label":"Year","default":"2023"},
+    {"type":"image_picker","id":"icon_15","label":"Icon image (empty = built-in icon)"},
+    {"type":"text","id":"subheading_15","label":"Subheading"},
+    {"type":"textarea","id":"heading_15","label":"Heading text"},
+    {"type":"textarea","id":"description_15","label":"Description (optional)"},
+    {"type":"image_picker","id":"image","label":"Right-side decorative image (fixed for all milestones)"},
+
+    {"type":"header","content":"Milestone typography"},
+    {"type":"select","id":"heading_style","label":"Milestone heading style","options":[{"value":"normal","label":"Regular"},{"value":"italic","label":"Italic"}],"default":"normal"},
+    {"type":"range","id":"milestone_heading_weight","label":"Milestone heading weight","min":400,"max":700,"step":100,"default":500},
+    {"type":"select","id":"subheading_style","label":"Subheading style","options":[{"value":"normal","label":"Regular"},{"value":"italic","label":"Italic"}],"default":"normal"},
+    {"type":"select","id":"text_alignment","label":"Content alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"left"},
+    {"type":"range","id":"copy_max_width","label":"Content maximum width","min":200,"max":800,"step":10,"unit":"px","default":340},
+    {"type":"range","id":"heading_size","label":"Milestone heading size","min":14,"max":64,"step":1,"unit":"px","default":18},
+    {"type":"range","id":"mobile_heading_size","label":"Milestone heading mobile size","min":14,"max":48,"step":1,"unit":"px","default":17},
+    {"type":"range","id":"subheading_size","label":"Subheading size","min":10,"max":30,"step":1,"unit":"px","default":12},
+    {"type":"range","id":"body_size","label":"Description size","min":12,"max":24,"step":1,"unit":"px","default":15},
+    {"type":"range","id":"year_size","label":"Year button text size","min":10,"max":22,"step":1,"unit":"px","default":12},
+
+    {"type":"header","content":"Colors and layout"},
+    {"type":"color","id":"text_color","label":"Body text","default":"#282828"},
+    {"type":"color","id":"heading_color","label":"Milestone heading","default":"#5B392D"},
+    {"type":"color","id":"subheading_color","label":"Subheading","default":"#B9ABA0"},
+    {"type":"color","id":"line_color","label":"Ruler ticks","default":"#D9B99B"},
+    {"type":"color","id":"icon_color","label":"Milestone icon line color","default":"#D9B99B"},
+    {"type":"range","id":"icon_size","label":"Milestone icon width","min":32,"max":120,"step":2,"unit":"px","default":58},
+    {"type":"color","id":"button_border_color","label":"Year button border","default":"#EBC9B8"},
+    {"type":"color","id":"button_text_color","label":"Year button text","default":"#C9A590"},
+    {"type":"color","id":"button_active_color","label":"Selected button background","default":"#95634F"},
+    {"type":"color","id":"button_active_text","label":"Selected button text","default":"#FFFFFF"},
+    {"type":"range","id":"button_radius","label":"Button corner radius","min":0,"max":30,"step":2,"unit":"px","default":20},
+
+    {"type":"header","content":"Full-width section spacing"},
+    {"type":"range","id":"desktop_padding_left","label":"Desktop left padding","min":0,"max":200,"step":4,"unit":"px","default":44},
+    {"type":"range","id":"desktop_padding_right","label":"Desktop right padding","min":0,"max":200,"step":4,"unit":"px","default":44},
+    {"type":"range","id":"mobile_padding_left","label":"Mobile left padding","min":0,"max":80,"step":4,"unit":"px","default":20},
+    {"type":"range","id":"mobile_padding_right","label":"Mobile right padding","min":0,"max":80,"step":4,"unit":"px","default":20},
+    {"type":"range","id":"padding_top","label":"Top padding","min":0,"max":100,"step":5,"unit":"px","default":15},
+    {"type":"range","id":"padding_bottom","label":"Bottom padding","min":0,"max":100,"step":5,"unit":"px","default":15}
+  ],
+  "presets":[{"name":"Horizontal timeline"}],
+  "tag":null,
+  "class":"horizontal-timeline-block"
+}
+{% endschema %}

@@ -1,0 +1,569 @@
+
+{% doc %}
+  Two image columns.
+  Desktop: Two smaller, wide landscape cards side by side.
+  Mobile: Cards stacked vertically.
+  On hover: Image zooms, text moves up and button appears.
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-image-columns-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding: {{ block.settings.padding_top }}px {{ block.settings.padding_right }}px {{ block.settings.padding_bottom }}px {{ block.settings.padding_left }}px;
+    box-sizing: border-box;
+    font-family: {{ block.settings.body_font.family }}, {{ block.settings.body_font.fallback_families }};
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: {{ block.settings.gap }}px;
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__card {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    border-radius: {{ block.settings.image_radius }}px;
+    aspect-ratio: {{ block.settings.card_ratio }};
+    background: {{ block.settings.overlay_base_color }};
+    color: {{ block.settings.text_color }};
+  }
+
+  /* IMAGE */
+  .ai-image-columns-{{ ai_gen_id }}__image,
+  .ai-image-columns-{{ ai_gen_id }}__placeholder {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__image {
+    transform: scale(1);
+    transform-origin: center center;
+    transition: transform 600ms ease;
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__placeholder {
+    overflow: hidden;
+    background: {{ block.settings.overlay_base_color }};
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__placeholder svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* IMAGE ZOOM ON HOVER */
+  .ai-image-columns-{{ ai_gen_id }}__card:hover
+  .ai-image-columns-{{ ai_gen_id }}__image,
+  .ai-image-columns-{{ ai_gen_id }}__card:focus-within
+  .ai-image-columns-{{ ai_gen_id }}__image {
+    transform: scale(1.08);
+  }
+
+  /* OVERLAY */
+  .ai-image-columns-{{ ai_gen_id }}__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: 28px;
+    background: linear-gradient(
+      180deg,
+      rgba(0,0,0,0) 10%,
+      {{ block.settings.overlay_base_color | color_modify: 'alpha', 0.82 }} 100%
+    );
+  }
+
+  /* TEXT CONTENT */
+  .ai-image-columns-{{ ai_gen_id }}__content {
+    width: 100%;
+    max-width: {{ block.settings.text_max_width }}px;
+    transform: translateY(0);
+    transition: transform 320ms ease;
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__heading {
+    margin: 0 0 8px;
+    color: {{ block.settings.heading_color }};
+    font-family: {{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }};
+    font-size: {{ block.settings.heading_size }}px;
+    line-height: 1.15;
+    font-weight: {{ block.settings.heading_weight }};
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__text {
+    max-width: {{ block.settings.text_max_width }}px;
+    margin: 0 0 16px;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.body_size }}px;
+    line-height: 1.5;
+  }
+
+  /* BUTTON */
+  .ai-image-columns-{{ ai_gen_id }}__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid {{ block.settings.button_background }};
+    border-radius: {{ block.settings.button_radius }}px;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text }};
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity 260ms ease,
+      transform 320ms ease,
+      visibility 260ms ease,
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__button:hover {
+    background: {{ block.settings.button_hover_background }};
+    color: {{ block.settings.button_hover_text }};
+    border-color: {{ block.settings.button_hover_background }};
+  }
+
+  /* TEXT MOVES UP ON HOVER */
+  .ai-image-columns-{{ ai_gen_id }}__card:hover
+  .ai-image-columns-{{ ai_gen_id }}__content,
+  .ai-image-columns-{{ ai_gen_id }}__card:focus-within
+  .ai-image-columns-{{ ai_gen_id }}__content {
+    transform: translateY(-16px);
+  }
+
+  /* BUTTON APPEARS ON HOVER */
+  .ai-image-columns-{{ ai_gen_id }}__card:hover
+  .ai-image-columns-{{ ai_gen_id }}__button,
+  .ai-image-columns-{{ ai_gen_id }}__card:focus-within
+  .ai-image-columns-{{ ai_gen_id }}__button {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .ai-image-columns-{{ ai_gen_id }}__button:focus-visible {
+    outline: 3px solid {{ block.settings.button_focus_color }};
+    outline-offset: 3px;
+  }
+
+  /* TOUCH DEVICES */
+  @media (hover: none) {
+    .ai-image-columns-{{ ai_gen_id }}__content {
+      transform: none;
+    }
+
+    .ai-image-columns-{{ ai_gen_id }}__button {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+
+    .ai-image-columns-{{ ai_gen_id }}__image {
+      transform: none;
+    }
+  }
+
+  /* MOBILE */
+  @media screen and (max-width: 749px) {
+    .ai-image-columns-{{ ai_gen_id }} {
+      width: 100%;
+    }
+
+    .ai-image-columns-{{ ai_gen_id }}__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ai-image-columns-{{ ai_gen_id }}__card {
+      aspect-ratio: {{ block.settings.mobile_card_ratio }};
+    }
+
+    .ai-image-columns-{{ ai_gen_id }}__overlay {
+      padding: 22px;
+    }
+  }
+
+  /* REDUCED MOTION */
+  @media (prefers-reduced-motion: reduce) {
+    .ai-image-columns-{{ ai_gen_id }}__image,
+    .ai-image-columns-{{ ai_gen_id }}__content,
+    .ai-image-columns-{{ ai_gen_id }}__button {
+      transition: none;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-image-columns-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-image-columns-{{ ai_gen_id }}__grid">
+    {% for i in (1..2) %}
+      {% liquid
+        assign image_key = 'image_' | append: i
+        assign heading_key = 'heading_' | append: i
+        assign text_key = 'text_' | append: i
+        assign button_key = 'button_label_' | append: i
+        assign link_key = 'button_link_' | append: i
+
+        assign card_image = block.settings[image_key]
+        assign card_heading = block.settings[heading_key]
+        assign card_text = block.settings[text_key]
+        assign card_button = block.settings[button_key]
+        assign card_link = block.settings[link_key]
+      %}
+
+      <article class="ai-image-columns-{{ ai_gen_id }}__card">
+        {% if card_image != blank %}
+          <img
+            class="ai-image-columns-{{ ai_gen_id }}__image"
+            src="{{ card_image | image_url: width: 1600 }}"
+            alt="{{ card_image.alt | escape }}"
+            loading="lazy"
+            width="{{ card_image.width }}"
+            height="{{ card_image.height }}"
+          >
+        {% else %}
+          <div class="ai-image-columns-{{ ai_gen_id }}__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+          </div>
+        {% endif %}
+
+        <div class="ai-image-columns-{{ ai_gen_id }}__overlay">
+          <div class="ai-image-columns-{{ ai_gen_id }}__content">
+            {% if card_heading != blank %}
+              <h2 class="ai-image-columns-{{ ai_gen_id }}__heading">
+                {{ card_heading | escape }}
+              </h2>
+            {% endif %}
+
+            {% if card_text != blank %}
+              <p class="ai-image-columns-{{ ai_gen_id }}__text">
+                {{ card_text | escape | newline_to_br }}
+              </p>
+            {% endif %}
+
+            {% if card_button != blank and card_link != blank %}
+              <a
+                class="ai-image-columns-{{ ai_gen_id }}__button"
+                href="{{ card_link }}"
+              >
+                {{ card_button | escape }}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Two image columns",
+  "settings": [
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 85
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_left",
+      "label": "Left padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_right",
+      "label": "Right padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Column gap",
+      "min": 8,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "card_ratio",
+      "label": "Desktop box shape",
+      "options": [
+        { "value": "3 / 2", "label": "Landscape (3:2)" },
+        { "value": "2 / 1", "label": "Wide (2:1)" },
+        { "value": "3 / 1", "label": "Extra wide (3:1)" },
+        { "value": "4 / 3", "label": "Classic (4:3)" }
+      ],
+      "default": "3 / 1"
+    },
+    {
+      "type": "select",
+      "id": "mobile_card_ratio",
+      "label": "Mobile box shape",
+      "options": [
+        { "value": "3 / 2", "label": "Landscape (3:2)" },
+        { "value": "2 / 1", "label": "Wide (2:1)" },
+        { "value": "4 / 3", "label": "Classic (4:3)" }
+      ],
+      "default": "3 / 2"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "text_max_width",
+      "label": "Text column width",
+      "min": 120,
+      "max": 520,
+      "step": 20,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "header",
+      "content": "Typography and colors"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "ibm_plex_sans_n5"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Paragraph font",
+      "default": "ibm_plex_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 16,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Paragraph size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Paragraph",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "overlay_base_color",
+      "label": "Overlay shade",
+      "default": "#17120F"
+    },
+    {
+      "type": "header",
+      "content": "Button colors and shape"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "Text",
+      "default": "#1F1F1F"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Hover background",
+      "default": "#D8B98C"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text",
+      "label": "Hover text",
+      "default": "#17120F"
+    },
+    {
+      "type": "color",
+      "id": "button_focus_color",
+      "label": "Keyboard focus outline",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "First column"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "heading_1",
+      "label": "Heading",
+      "default": "Discover our craft"
+    },
+    {
+      "type": "textarea",
+      "id": "text_1",
+      "label": "Paragraph",
+      "default": "Thoughtfully sourced for a richer everyday ritual."
+    },
+    {
+      "type": "text",
+      "id": "button_label_1",
+      "label": "Button label",
+      "default": "Explore"
+    },
+    {
+      "type": "url",
+      "id": "button_link_1",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Second column"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "heading_2",
+      "label": "Heading",
+      "default": "Find your next favorite"
+    },
+    {
+      "type": "textarea",
+      "id": "text_2",
+      "label": "Paragraph",
+      "default": "Explore considered blends made for slow moments."
+    },
+    {
+      "type": "text",
+      "id": "button_label_2",
+      "label": "Button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Two image columns"
+    }
+  ],
+  "tag": null,
+  "class": "two-image-columns-block"
+}
+{% endschema %}

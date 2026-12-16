@@ -1,0 +1,2153 @@
+
+{% doc %}
+  Custom Explore More product recommendations
+  Fully editable typography settings for desktop and mobile
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  {{ block.settings.heading_font | font_face }}
+  {{ block.settings.viewall_font | font_face }}
+  {{ block.settings.product_name_font | font_face }}
+  {{ block.settings.weight_font | font_face }}
+  {{ block.settings.price_font | font_face }}
+  {{ block.settings.compare_font | font_face }}
+  {{ block.settings.button_font | font_face }}
+  {{ block.settings.discount_font | font_face }}
+  .ai-explore-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 30px auto 0;
+    position: relative;
+    box-sizing: border-box;
+    padding: {{ block.settings.padding_top }}px {{ block.settings.padding_horizontal }}px {{ block.settings.padding_bottom }}px;
+    color: {{ block.settings.text_color }};
+    background: {{ block.settings.background_color }};
+    border-top: 1px solid {{ block.settings.border_color }};
+  }
+
+  /* =========================================
+     TYPOGRAPHY VARIABLES
+  ========================================= */
+
+  .ai-explore-{{ ai_gen_id }} {
+    --heading-size: {{ block.settings.heading_size }}px;
+    --viewall-size: {{ block.settings.viewall_size }}px;
+    --product-name-size: {{ block.settings.product_name_size }}px;
+    --weight-size: {{ block.settings.weight_size }}px;
+    --price-size: {{ block.settings.price_size }}px;
+    --compare-size: {{ block.settings.compare_size }}px;
+    --button-size: {{ block.settings.button_size }}px;
+    --discount-size: {{ block.settings.discount_size }}px;
+    --discount-off-size: {{ block.settings.discount_off_size }}px;
+  }
+
+  /* HEADER */
+
+  .ai-explore-{{ ai_gen_id }}__head {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__title {
+    flex: 0 1 auto;
+    margin: 0;
+
+    font-family: {{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }};
+    font-size: var(--heading-size);
+    font-weight: {{ block.settings.heading_weight }};
+    line-height: {{ block.settings.heading_line_height }};
+    letter-spacing: {{ block.settings.heading_letter_spacing }}px;
+    color: {{ block.settings.heading_color }};
+  }
+
+  .ai-explore-{{ ai_gen_id }}__all {
+    display: inline-block;
+    flex: 0 0 auto;
+    margin-left: auto;
+
+    font-family: {{ block.settings.viewall_font.family }}, {{ block.settings.viewall_font.fallback_families }};
+    font-size: var(--viewall-size);
+    font-weight: {{ block.settings.viewall_weight }};
+    line-height: {{ block.settings.viewall_line_height }};
+    letter-spacing: {{ block.settings.viewall_letter_spacing }}px;
+    color: {{ block.settings.viewall_color }};
+
+    text-decoration: none;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__all:hover {
+    text-decoration: underline;
+  }
+
+  /* GRID */
+
+  .ai-explore-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: {{ block.settings.grid_gap }}px;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__card {
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* PRODUCT IMAGE */
+
+  .ai-explore-{{ ai_gen_id }}__image-wrap {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: {{ block.settings.image_aspect_ratio }};
+    background: transparent;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__primary {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: {{ block.settings.image_fit }};
+    transition: transform 0.4s ease;
+  }
+
+  /* THIRD IMAGE ON HOVER */
+
+  .ai-explore-{{ ai_gen_id }}__primary--hover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: {{ block.settings.image_fit }};
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    z-index: 1;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__image-wrap:hover
+  .ai-explore-{{ ai_gen_id }}__primary--hover {
+    opacity: 1;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__image-wrap:hover
+  .ai-explore-{{ ai_gen_id }}__primary {
+    transform: scale(1.03);
+  }
+
+  /* =========================================
+     SALE BADGE
+  ========================================= */
+
+  .ai-explore-{{ ai_gen_id }}__discount {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: {{ block.settings.discount_badge_size }}px;
+    height: {{ block.settings.discount_badge_size }}px;
+    background: {{ block.settings.discount_badge_color }};
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__discount-text {
+    position: absolute;
+    top: {{ block.settings.discount_text_top }}px;
+    left: {{ block.settings.discount_text_left }}px;
+    z-index: 6;
+
+    color: {{ block.settings.discount_text_color }};
+    font-family: {{ block.settings.discount_font.family }}, {{ block.settings.discount_font.fallback_families }};
+    font-size: var(--discount-size);
+    line-height: {{ block.settings.discount_line_height }};
+    font-weight: {{ block.settings.discount_weight }};
+    letter-spacing: {{ block.settings.discount_letter_spacing }}px;
+
+    text-align: left;
+    -webkit-text-stroke: {{ block.settings.discount_stroke_width }}px {{ block.settings.discount_badge_color }};
+    paint-order: stroke fill;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+  }
+
+  .ai-explore-{{ ai_gen_id }}__discount-percent {
+    display: inline-block;
+    font-size: {{ block.settings.discount_percent_size }}%;
+    line-height: 1;
+    vertical-align: top;
+    margin-left: 1px;
+    letter-spacing: {{ block.settings.discount_percent_letter_spacing }}px;
+    color: {{ block.settings.discount_text_color }};
+  }
+
+  .ai-explore-{{ ai_gen_id }}__discount-off {
+    display: block;
+    margin-top: {{ block.settings.discount_off_margin }}px;
+    margin-left: {{ block.settings.discount_off_indent }}%;
+    font-family: {{ block.settings.discount_font.family }}, {{ block.settings.discount_font.fallback_families }};
+    font-size: var(--discount-off-size);
+    line-height: {{ block.settings.discount_off_line_height }};
+    font-weight: {{ block.settings.discount_off_weight }};
+    letter-spacing: {{ block.settings.discount_off_letter_spacing }}px;
+    color: {{ block.settings.discount_text_color }};
+  }
+
+  /* =========================================
+     ADD TO CART BUTTON
+  ========================================= */
+
+  .ai-explore-{{ ai_gen_id }}__cart-form {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__add {
+    width: 100%;
+    margin-top: {{ block.settings.button_margin_top }}px;
+    min-height: {{ block.settings.button_height }}px;
+
+    border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+    border-radius: {{ block.settings.button_radius }}px;
+    background: {% if block.settings.button_background_transparent %}transparent{% else %}{{ block.settings.button_background }}{% endif %};
+    color: {{ block.settings.button_text_color }};
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    font-family: {{ block.settings.button_font.family }}, {{ block.settings.button_font.fallback_families }};
+    font-size: var(--button-size);
+    font-weight: {{ block.settings.button_weight }};
+    line-height: {{ block.settings.button_line_height }};
+    letter-spacing: {{ block.settings.button_letter_spacing }}px;
+
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: color 0.7s ease, border-color 0.7s ease;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__add::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: {{ block.settings.button_hover_background }};
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform {{ block.settings.button_hover_duration }}s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ai-explore-{{ ai_gen_id }}__add:hover::before {
+    transform: scaleX(1);
+  }
+
+  .ai-explore-{{ ai_gen_id }}__add:hover {
+    color: {{ block.settings.button_hover_text_color }};
+    border-color: {{ block.settings.button_hover_border_color }};
+  }
+
+  .ai-explore-{{ ai_gen_id }}__add svg {
+    width: {{ block.settings.button_icon_size }}px;
+    height: {{ block.settings.button_icon_size }}px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__add > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__add:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* =========================================
+     PRODUCT DETAILS
+  ========================================= */
+
+  .ai-explore-{{ ai_gen_id }}__details {
+    display: flex;
+    align-items: flex-start;
+    gap: {{ block.settings.details_gap }}px;
+    margin-top: {{ block.settings.details_margin_top }}px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* SECOND IMAGE */
+
+  .ai-explore-{{ ai_gen_id }}__secondary-wrap {
+    flex: 0 0 {{ block.settings.thumbnail_width }}px;
+    width: {{ block.settings.thumbnail_width }}px;
+    height: {{ block.settings.thumbnail_height }}px;
+    border: {{ block.settings.thumbnail_border_width }}px solid {{ block.settings.thumbnail_border_color }};
+    border-radius: {{ block.settings.thumbnail_radius }}px;
+    overflow: hidden;
+    background: {{ block.settings.thumbnail_background }};
+  }
+
+  .ai-explore-{{ ai_gen_id }}__secondary {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: {{ block.settings.thumbnail_padding }}px;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__details-content {
+    flex: 1;
+    min-width: 0;
+    padding-top: {{ block.settings.details_content_padding }}px;
+  }
+
+  /* PRODUCT NAME */
+
+  .ai-explore-{{ ai_gen_id }}__name {
+    margin: 0 0 {{ block.settings.product_name_margin_bottom }}px;
+
+    font-family: {{ block.settings.product_name_font.family }}, {{ block.settings.product_name_font.fallback_families }};
+    font-size: var(--product-name-size);
+    font-weight: {{ block.settings.product_name_weight }};
+    line-height: {{ block.settings.product_name_line_height }};
+    letter-spacing: {{ block.settings.product_name_letter_spacing }}px;
+    color: {{ block.settings.product_name_color }};
+  }
+
+  /* WEIGHT */
+
+  .ai-explore-{{ ai_gen_id }}__weight {
+    margin: 0 0 {{ block.settings.weight_margin_bottom }}px;
+
+    font-family: {{ block.settings.weight_font.family }}, {{ block.settings.weight_font.fallback_families }};
+    font-size: var(--weight-size);
+    font-weight: {{ block.settings.weight_weight }};
+    line-height: {{ block.settings.weight_line_height }};
+    letter-spacing: {{ block.settings.weight_letter_spacing }}px;
+    color: {{ block.settings.weight_color }};
+  }
+
+  /* PRICE */
+
+  .ai-explore-{{ ai_gen_id }}__price-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: {{ block.settings.price_gap }}px;
+  }
+
+  .ai-explore-{{ ai_gen_id }}__price {
+    margin: 0;
+
+    font-family: {{ block.settings.price_font.family }}, {{ block.settings.price_font.fallback_families }};
+    font-size: var(--price-size);
+    font-weight: {{ block.settings.price_weight }};
+    line-height: {{ block.settings.price_line_height }};
+    letter-spacing: {{ block.settings.price_letter_spacing }}px;
+    color: {{ block.settings.price_color }};
+  }
+
+  /* COMPARE PRICE */
+
+  .ai-explore-{{ ai_gen_id }}__compare {
+    font-family: {{ block.settings.compare_font.family }}, {{ block.settings.compare_font.fallback_families }};
+    font-size: var(--compare-size);
+    font-weight: {{ block.settings.compare_weight }};
+    line-height: {{ block.settings.compare_line_height }};
+    letter-spacing: {{ block.settings.compare_letter_spacing }}px;
+    color: {{ block.settings.compare_color }};
+    text-decoration: line-through;
+  }
+
+  /* PLACEHOLDER */
+
+  .ai-explore-{{ ai_gen_id }}__placeholder {
+    width: 100%;
+    height: 100%;
+    background: {{ block.settings.placeholder_background }};
+  }
+
+  .ai-explore-{{ ai_gen_id }}__placeholder svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* =========================================
+     MOBILE
+  ========================================= */
+
+  @media screen and (max-width: 749px) {
+
+    .ai-explore-{{ ai_gen_id }} {
+      width: 100%;
+      max-width: 100%;
+      margin-left: 0;
+      margin-right: 0;
+      padding:
+        {{ block.settings.mobile_padding_top }}px
+        {{ block.settings.mobile_padding_horizontal }}px
+        {{ block.settings.mobile_padding_bottom }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }} {
+      --heading-size: {{ block.settings.mobile_heading_size }}px;
+      --viewall-size: {{ block.settings.mobile_viewall_size }}px;
+      --product-name-size: {{ block.settings.mobile_product_name_size }}px;
+      --weight-size: {{ block.settings.mobile_weight_size }}px;
+      --price-size: {{ block.settings.mobile_price_size }}px;
+      --compare-size: {{ block.settings.mobile_compare_size }}px;
+      --button-size: {{ block.settings.mobile_button_size }}px;
+      --discount-size: {{ block.settings.mobile_discount_size }}px;
+      --discount-off-size: {{ block.settings.mobile_discount_off_size }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__head {
+      margin-bottom: {{ block.settings.mobile_heading_margin_bottom }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__grid {
+      grid-template-columns: repeat({{ block.settings.mobile_columns }}, minmax(0, 1fr));
+      gap: {{ block.settings.mobile_grid_gap_vertical }}px {{ block.settings.mobile_grid_gap_horizontal }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__image-wrap {
+      aspect-ratio: {{ block.settings.mobile_image_aspect_ratio }};
+    }
+
+    /* MOBILE DISCOUNT */
+
+    .ai-explore-{{ ai_gen_id }}__discount {
+      width: {{ block.settings.mobile_discount_badge_size }}px;
+      height: {{ block.settings.mobile_discount_badge_size }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__discount-text {
+      top: {{ block.settings.mobile_discount_text_top }}px;
+      left: {{ block.settings.mobile_discount_text_left }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__discount-percent {
+      font-size: {{ block.settings.mobile_discount_percent_size }}%;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__discount-off {
+      margin-top: {{ block.settings.mobile_discount_off_margin }}px;
+      margin-left: {{ block.settings.mobile_discount_off_indent }}%;
+    }
+
+    /* MOBILE BUTTON */
+
+    .ai-explore-{{ ai_gen_id }}__add {
+      min-height: {{ block.settings.mobile_button_height }}px;
+      margin-top: {{ block.settings.mobile_button_margin_top }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__add svg {
+      width: {{ block.settings.mobile_button_icon_size }}px;
+      height: {{ block.settings.mobile_button_icon_size }}px;
+    }
+
+    /* MOBILE THUMBNAIL */
+
+    .ai-explore-{{ ai_gen_id }}__secondary-wrap {
+      flex: 0 0 {{ block.settings.mobile_thumbnail_width }}px;
+      width: {{ block.settings.mobile_thumbnail_width }}px;
+      height: {{ block.settings.mobile_thumbnail_height }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__details {
+      gap: {{ block.settings.mobile_details_gap }}px;
+      margin-top: {{ block.settings.mobile_details_margin_top }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__details-content {
+      padding-top: {{ block.settings.mobile_details_content_padding }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__name {
+      margin-bottom: {{ block.settings.mobile_product_name_margin_bottom }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__weight {
+      margin-bottom: {{ block.settings.mobile_weight_margin_bottom }}px;
+    }
+
+    .ai-explore-{{ ai_gen_id }}__price-row {
+      gap: {{ block.settings.mobile_price_gap }}px;
+    }
+  }
+{% endstyle %}
+
+<product-recommendations-{{ ai_gen_id }}
+  class="ai-explore-{{ ai_gen_id }}"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ block.settings.products_to_show }}&intent=related"
+  {{ block.shopify_attributes }}
+>
+
+  {% if product != blank %}
+
+    <div class="ai-explore-{{ ai_gen_id }}__head">
+
+      <h2 class="ai-explore-{{ ai_gen_id }}__title">
+        {{ block.settings.heading | escape }}
+      </h2>
+
+      <a
+        class="ai-explore-{{ ai_gen_id }}__all"
+        href="{{ block.settings.view_all_link | default: '/collections/all' }}"
+      >
+        {{ block.settings.view_all_label | escape }}
+      </a>
+
+    </div>
+
+    <div
+      class="ai-explore-{{ ai_gen_id }}__grid"
+      data-recommendations
+    >
+
+      {% if recommendations.performed and recommendations.products_count > 0 %}
+
+        {% for recommended_product in recommendations.products limit: block.settings.products_to_show %}
+
+          {% assign first_image = recommended_product.images[0] %}
+          {% assign second_image = recommended_product.images[1] %}
+          {% assign third_image = recommended_product.images[2] %}
+          {% assign current_variant = recommended_product.selected_or_first_available_variant %}
+
+          <div class="ai-explore-{{ ai_gen_id }}__card">
+
+            <!-- PRODUCT IMAGE -->
+
+            <a
+              href="{{ recommended_product.url }}"
+              class="ai-explore-{{ ai_gen_id }}__image-wrap"
+            >
+
+              {% if first_image != blank %}
+
+                <img
+                  class="ai-explore-{{ ai_gen_id }}__primary"
+                  src="{{ first_image | image_url: width: 900 }}"
+                  alt="{{ first_image.alt | default: recommended_product.title | escape }}"
+                  loading="lazy"
+                  width="{{ first_image.width }}"
+                  height="{{ first_image.height }}"
+                >
+
+                <!-- THIRD IMAGE ON HOVER -->
+
+                {% if third_image != blank %}
+
+                  <img
+                    class="ai-explore-{{ ai_gen_id }}__primary--hover"
+                    src="{{ third_image | image_url: width: 900 }}"
+                    alt="{{ third_image.alt | default: recommended_product.title | escape }}"
+                    loading="lazy"
+                    width="{{ third_image.width }}"
+                    height="{{ third_image.height }}"
+                  >
+
+                {% endif %}
+
+              {% else %}
+
+                <div class="ai-explore-{{ ai_gen_id }}__placeholder">
+                  {{ 'product-apparel-1' | placeholder_svg_tag }}
+                </div>
+
+              {% endif %}
+
+              <!-- DISCOUNT BADGE -->
+
+              {% if recommended_product.compare_at_price > recommended_product.price %}
+
+                {% assign discount_amount = recommended_product.compare_at_price | minus: recommended_product.price %}
+                {% assign discount_percentage = discount_amount | times: 100.0 | divided_by: recommended_product.compare_at_price | round %}
+
+                <div
+                  class="ai-explore-{{ ai_gen_id }}__discount"
+                  aria-hidden="true"
+                ></div>
+
+                <div
+                  class="ai-explore-{{ ai_gen_id }}__discount-text"
+                  aria-label="{{ discount_percentage }}% off"
+                >
+                  {{ discount_percentage }}<span class="ai-explore-{{ ai_gen_id }}__discount-percent">%</span>
+
+                  <span class="ai-explore-{{ ai_gen_id }}__discount-off">
+                    {{ block.settings.discount_off_text | escape }}
+                  </span>
+                </div>
+
+              {% endif %}
+
+            </a>
+
+            <!-- ADD TO CART -->
+
+            {% if current_variant != blank %}
+
+              <form
+                method="post"
+                action="{{ routes.cart_add_url }}"
+                class="ai-explore-{{ ai_gen_id }}__cart-form"
+              >
+
+                <input
+                  type="hidden"
+                  name="id"
+                  value="{{ current_variant.id }}"
+                >
+
+                <input
+                  type="hidden"
+                  name="quantity"
+                  value="1"
+                >
+
+                <button
+                  type="submit"
+                  class="ai-explore-{{ ai_gen_id }}__add"
+                  {% unless current_variant.available %}
+                    disabled
+                  {% endunless %}
+                >
+
+                  {% if current_variant.available %}
+
+                    {{ block.settings.add_to_cart_text | escape }}
+
+                    {% if block.settings.show_cart_icon %}
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      >
+                        <path d="M12 5v14M5 12h14"/>
+                      </svg>
+                    {% endif %}
+
+                  {% else %}
+
+                    {{ block.settings.sold_out_text | escape }}
+
+                  {% endif %}
+
+                </button>
+
+              </form>
+
+            {% endif %}
+
+            <!-- PRODUCT DETAILS -->
+
+            <a
+              href="{{ recommended_product.url }}"
+              class="ai-explore-{{ ai_gen_id }}__details"
+            >
+
+              <!-- SECOND IMAGE THUMBNAIL -->
+
+              {% if second_image != blank %}
+
+                <div class="ai-explore-{{ ai_gen_id }}__secondary-wrap">
+
+                  <img
+                    class="ai-explore-{{ ai_gen_id }}__secondary"
+                    src="{{ second_image | image_url: width: 300 }}"
+                    alt="{{ second_image.alt | default: recommended_product.title | escape }}"
+                    loading="lazy"
+                    width="{{ second_image.width }}"
+                    height="{{ second_image.height }}"
+                  >
+
+                </div>
+
+              {% elsif first_image != blank %}
+
+                <div class="ai-explore-{{ ai_gen_id }}__secondary-wrap">
+
+                  <img
+                    class="ai-explore-{{ ai_gen_id }}__secondary"
+                    src="{{ first_image | image_url: width: 300 }}"
+                    alt="{{ recommended_product.title | escape }}"
+                    loading="lazy"
+                    width="{{ first_image.width }}"
+                    height="{{ first_image.height }}"
+                  >
+
+                </div>
+
+              {% endif %}
+
+              <div class="ai-explore-{{ ai_gen_id }}__details-content">
+
+                <!-- TITLE -->
+
+                <h3 class="ai-explore-{{ ai_gen_id }}__name">
+                  {{ recommended_product.title | escape }}
+                </h3>
+
+                <!-- WEIGHT / VARIANT -->
+
+                {% if recommended_product.metafields.custom.weight != blank %}
+
+                  <p class="ai-explore-{{ ai_gen_id }}__weight">
+                    {{ recommended_product.metafields.custom.weight }}
+                  </p>
+
+                {% elsif recommended_product.variants.first.weight > 0 %}
+
+                  <p class="ai-explore-{{ ai_gen_id }}__weight">
+                    {{ recommended_product.variants.first.weight | weight_with_unit }}
+                  </p>
+
+                {% elsif recommended_product.variants.first.title != 'Default Title' %}
+
+                  <p class="ai-explore-{{ ai_gen_id }}__weight">
+                    {{ recommended_product.variants.first.title }}
+                  </p>
+
+                {% endif %}
+
+                <!-- PRICE -->
+
+                <div class="ai-explore-{{ ai_gen_id }}__price-row">
+
+                  <p class="ai-explore-{{ ai_gen_id }}__price">
+                    {{ recommended_product.price | money }}
+                  </p>
+
+                  {% if recommended_product.compare_at_price > recommended_product.price %}
+
+                    <span class="ai-explore-{{ ai_gen_id }}__compare">
+                      {{ recommended_product.compare_at_price | money }}
+                    </span>
+
+                  {% endif %}
+
+                </div>
+
+              </div>
+
+            </a>
+
+          </div>
+
+        {% endfor %}
+
+      {% endif %}
+
+    </div>
+
+  {% endif %}
+
+</product-recommendations-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    const tagName = 'product-recommendations-{{ ai_gen_id }}';
+
+    if (customElements.get(tagName)) return;
+
+    class ProductRecommendations{{ ai_gen_id }} extends HTMLElement {
+
+      connectedCallback() {
+        const grid = this.querySelector('[data-recommendations]');
+
+        if (!grid || grid.children.length || !this.dataset.url) return;
+
+        fetch(this.dataset.url)
+          .then(response => response.ok ? response.text() : '')
+          .then(html => {
+            if (!html) return;
+
+            const parsed = new DOMParser().parseFromString(html, 'text/html');
+
+            const replacement = parsed.querySelector('[data-recommendations]');
+
+            if (replacement && replacement.innerHTML.trim()) {
+              grid.innerHTML = replacement.innerHTML;
+            }
+          })
+          .catch(error => {
+            console.error(
+              'Product recommendations could not be loaded:',
+              error
+            );
+          });
+      }
+    }
+
+    customElements.define(
+      tagName,
+      ProductRecommendations{{ ai_gen_id }}
+    );
+
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Explore more products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Explore more"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all label",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all link"
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_text",
+      "label": "Add to cart text",
+      "default": "ADD TO CART"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_text",
+      "label": "Sold out text",
+      "default": "SOLD OUT"
+    },
+    {
+      "type": "text",
+      "id": "discount_off_text",
+      "label": "Discount text",
+      "default": "OFF"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_icon",
+      "label": "Show add to cart icon",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Heading typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "work_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop font size",
+      "min": 10,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile font size",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "label": "Line height",
+      "min": 0.8,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "label": "Heading letter spacing",
+      "min": -5,
+      "max": 10,
+      "step": 0.2,
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#713719"
+    },
+    {
+      "type": "header",
+      "content": "View all typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "viewall_font",
+      "label": "View all font",
+      "default": "work_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "viewall_size",
+      "label": "Desktop font size",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_viewall_size",
+      "label": "Mobile font size",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "viewall_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "viewall_line_height",
+      "label": "Line height",
+      "min": 0.8,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "viewall_letter_spacing",
+      "label": "View All Letter Spacing",
+      "min": -5,
+      "max": 10,
+      "step": 0.2,
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "viewall_color",
+      "label": "View all color",
+      "default": "#5B554F"
+    },
+    {
+      "type": "header",
+      "content": "Product name typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "product_name_font",
+      "label": "Product Name Font",
+      "default": "work_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "product_name_size",
+      "label": "Desktop font size",
+      "min": 8,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_name_size",
+      "label": "Mobile font size",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "product_name_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "product_name_line_height",
+      "label": "Product Name Line Height",
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.3
+    },
+    {
+      "type": "range",
+      "id": "product_name_letter_spacing",
+      "label": "Product Name Letter Spacing",
+      "min": -5,
+      "max": 10,
+      "step": 0.2,
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "product_name_color",
+      "label": "Product name color",
+      "default": "#171717"
+    },
+    {
+      "type": "header",
+      "content": "Weight typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "weight_font",
+      "label": "Weight font",
+      "default": "work_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "weight_size",
+      "label": "Desktop font size",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "mobile_weight_size",
+      "label": "Mobile font size",
+      "min": 8,
+      "max": 25,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "weight_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "weight_line_height",
+      "label": "Line height",
+      "min": 0.8,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "weight_letter_spacing",
+      "label": "Letter spacing",
+      "min": -3,
+      "max": 10,
+      "step": 0.2,
+      "unit": "px",
+      "default": 0.4
+    },
+    {
+      "type": "color",
+      "id": "weight_color",
+      "label": "Weight color",
+      "default": "#898989"
+    },
+    {
+      "type": "header",
+      "content": "Price typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "price_font",
+      "label": "Price font",
+      "default": "work_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Desktop font size",
+      "min": 8,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "mobile_price_size",
+      "label": "Mobile font size",
+      "min": 8,
+      "max": 35,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "price_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "price_line_height",
+      "label": "Line height",
+      "min": 0.8,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "price_letter_spacing",
+      "label": "Letter spacing",
+      "min": -3,
+      "max": 10,
+      "step": 0.2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#60351F"
+    },
+    {
+      "type": "header",
+      "content": "Compare price typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "compare_font",
+      "label": "Compare price font",
+      "default": "work_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "compare_size",
+      "label": "Desktop font size",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_compare_size",
+      "label": "Mobile font size",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "compare_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "compare_line_height",
+      "label": "Line height",
+      "min": 0.8,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "compare_letter_spacing",
+      "label": "Letter spacing",
+      "min": -3,
+      "max": 10,
+      "step": 0.2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "compare_color",
+      "label": "Compare price color",
+      "default": "#999999"
+    },
+    {
+      "type": "header",
+      "content": "Add to cart typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "button_font",
+      "label": "Button font",
+      "default": "work_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Desktop font size",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "mobile_button_size",
+      "label": "Mobile font size",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "button_weight",
+      "label": "Font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "button_line_height",
+      "label": "Line height",
+      "min": 0.8,
+      "max": 2,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "button_letter_spacing",
+      "label": "Letter spacing",
+      "min": -3,
+      "max": 10,
+      "step": 0.2,
+      "unit": "px",
+      "default": 0.2
+    },
+    {
+      "type": "header",
+      "content": "Discount typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "discount_font",
+      "label": "Discount font",
+      "default": "work_sans_n4"
+    },
+    {
+      "type": "range",
+      "id": "discount_size",
+      "label": "Desktop percentage size",
+      "min": 8,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "mobile_discount_size",
+      "label": "Mobile percentage size",
+      "min": 8,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "discount_weight",
+      "label": "Percentage font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "discount_line_height",
+      "label": "Percentage line height",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.9
+    },
+    {
+      "type": "range",
+      "id": "discount_letter_spacing",
+      "label": "Percentage letter spacing",
+      "min": -5,
+      "max": 10,
+      "step": 0.2,
+      "unit": "px",
+      "default": -1.4
+    },
+    {
+      "type": "range",
+      "id": "discount_percent_size",
+      "label": "Percent symbol size",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "discount_percent_letter_spacing",
+      "label": "Percent symbol letter spacing",
+      "min": -3,
+      "max": 5,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "discount_off_size",
+      "label": "Desktop OFF font size",
+      "min": 8,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_discount_off_size",
+      "label": "Mobile OFF font size",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "discount_off_weight",
+      "label": "OFF font weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "discount_off_line_height",
+      "label": "OFF line height",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "discount_off_letter_spacing",
+      "label": "OFF letter spacing",
+      "min": -3,
+      "max": 10,
+      "step": 0.2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#FBF7F0"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "General text color",
+      "default": "#2B211C"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Top border color",
+      "default": "#E5D9C9"
+    },
+    {
+      "type": "color",
+      "id": "discount_badge_color",
+      "label": "Discount badge background",
+      "default": "#ED101C"
+    },
+    {
+      "type": "color",
+      "id": "discount_text_color",
+      "label": "Discount text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_background_transparent",
+      "label": "Transparent button background",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#A76642"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Button border",
+      "default": "#B77A59"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Button hover background",
+      "default": "#A76642"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Button hover text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border_color",
+      "label": "Button hover border",
+      "default": "#A76642"
+    },
+    {
+      "type": "color",
+      "id": "thumbnail_border_color",
+      "label": "Thumbnail border",
+      "default": "#E8E4DF"
+    },
+    {
+      "type": "color",
+      "id": "thumbnail_background",
+      "label": "Thumbnail background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_background",
+      "label": "Placeholder background",
+      "default": "#F3F1ED"
+    },
+    {
+      "type": "header",
+      "content": "Desktop layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Section width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 95
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "label": "Side padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Product grid gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Desktop image ratio",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Tall portrait"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape"
+        }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "header",
+      "content": "Desktop product details"
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_width",
+      "label": "Thumbnail width",
+      "min": 30,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 54
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_height",
+      "label": "Thumbnail height",
+      "min": 40,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 94
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_padding",
+      "label": "Thumbnail padding",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_border_width",
+      "label": "Thumbnail border width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_radius",
+      "label": "Thumbnail corner radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "details_gap",
+      "label": "Details gap",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 9
+    },
+    {
+      "type": "range",
+      "id": "details_margin_top",
+      "label": "Details top margin",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "details_content_padding",
+      "label": "Content top padding",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 9
+    },
+    {
+      "type": "range",
+      "id": "product_name_margin_bottom",
+      "label": "Product name bottom margin",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "weight_margin_bottom",
+      "label": "Weight bottom margin",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "price_gap",
+      "label": "Price gap",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Desktop discount badge"
+    },
+    {
+      "type": "range",
+      "id": "discount_badge_size",
+      "label": "Badge width and height",
+      "min": 30,
+      "max": 180,
+      "step": 5,
+      "unit": "px",
+      "default": 115
+    },
+    {
+      "type": "range",
+      "id": "discount_text_top",
+      "label": "Discount text top position",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "discount_text_left",
+      "label": "Discount text left position",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "discount_off_indent",
+      "label": "OFF indentation",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "discount_off_margin",
+      "label": "OFF top margin",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "discount_stroke_width",
+      "label": "Text stroke width",
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Desktop button"
+    },
+    {
+      "type": "range",
+      "id": "button_height",
+      "label": "Button height",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "button_margin_top",
+      "label": "Button top margin",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 9
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Button border width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "button_icon_size",
+      "label": "Button icon size",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "button_hover_duration",
+      "label": "Hover animation duration",
+      "min": 0.1,
+      "max": 3,
+      "step": 0.1,
+      "unit": "s",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top padding",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_horizontal",
+      "label": "Mobile side padding",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Mobile columns",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "mobile_grid_gap_vertical",
+      "label": "Mobile vertical grid gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_grid_gap_horizontal",
+      "label": "Mobile horizontal grid gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_aspect_ratio",
+      "label": "Mobile image ratio",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Tall portrait"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape"
+        }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_margin_bottom",
+      "label": "Mobile heading bottom margin",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Mobile product details"
+    },
+    {
+      "type": "range",
+      "id": "mobile_thumbnail_width",
+      "label": "Mobile thumbnail width",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 46
+    },
+    {
+      "type": "range",
+      "id": "mobile_thumbnail_height",
+      "label": "Mobile thumbnail height",
+      "min": 30,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "mobile_details_gap",
+      "label": "Mobile details gap",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "mobile_details_margin_top",
+      "label": "Mobile details top margin",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "mobile_details_content_padding",
+      "label": "Mobile content top padding",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_name_margin_bottom",
+      "label": "Mobile product name bottom margin",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "mobile_weight_margin_bottom",
+      "label": "Mobile weight bottom margin",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "mobile_price_gap",
+      "label": "Mobile price gap",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Mobile discount badge"
+    },
+    {
+      "type": "range",
+      "id": "mobile_discount_badge_size",
+      "label": "Mobile badge width and height",
+      "min": 30,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 85
+    },
+    {
+      "type": "range",
+      "id": "mobile_discount_text_top",
+      "label": "Mobile discount text top",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_discount_text_left",
+      "label": "Mobile discount text left",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "mobile_discount_percent_size",
+      "label": "Mobile percent symbol size",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "mobile_discount_off_indent",
+      "label": "Mobile OFF indentation",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "mobile_discount_off_margin",
+      "label": "Mobile OFF top margin",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "Mobile button"
+    },
+    {
+      "type": "range",
+      "id": "mobile_button_height",
+      "label": "Mobile button height",
+      "min": 20,
+      "max": 70,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "mobile_button_margin_top",
+      "label": "Mobile button top margin",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "mobile_button_icon_size",
+      "label": "Mobile button icon size",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    }
+  ],
+  "presets": [
+    {
+      "name": "Explore more products"
+    }
+  ],
+  "class": "explore-more-products"
+}
+{% endschema %}

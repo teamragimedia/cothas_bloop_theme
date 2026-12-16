@@ -1,0 +1,545 @@
+{% doc %}
+  Responsive repeating hover image grid.
+
+  Desktop and mobile:
+  - Responsive auto-fill columns based on editable minimum tile width
+  - Two visible rows
+  - Tile count adapts automatically as tile width changes
+  - Editable tile width and height
+
+  Features:
+  - Repeats image pairs 1–12 in sequence
+  - Original image transitions smoothly to color on hover
+  - Mobile tap toggles color image on/off
+  - Editable grid gap and transition speed
+{% enddoc %}
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-image-grid-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* DESKTOP GRID */
+  .ai-image-grid-{{ ai_gen_id }}__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min({{ block.settings.desktop_tile_width }}px, 100%), 1fr));
+    grid-template-rows: repeat(2, {{ block.settings.desktop_tile_height }}px);
+    grid-auto-flow: row;
+    gap: {{ block.settings.gap }}px;
+    width: 100%;
+    max-height: calc(({{ block.settings.desktop_tile_height }}px * 2) + {{ block.settings.gap }}px);
+    overflow: hidden;
+  }
+
+  /* TILE */
+  .ai-image-grid-{{ ai_gen_id }}__tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: {{ block.settings.desktop_tile_height }}px;
+    overflow: hidden;
+    min-width: 0;
+    background: #fff;
+  }
+
+  /* IMAGES */
+  .ai-image-grid-{{ ai_gen_id }}__image,
+  .ai-image-grid-{{ ai_gen_id }}__placeholder {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-image-grid-{{ ai_gen_id }}__image {
+    object-fit: cover;
+    transition: opacity {{ block.settings.transition_duration }}s ease;
+  }
+
+  .ai-image-grid-{{ ai_gen_id }}__image--original {
+    opacity: 1;
+  }
+
+  .ai-image-grid-{{ ai_gen_id }}__image--color {
+    opacity: 0;
+  }
+
+  /* DESKTOP HOVER */
+  @media (hover: hover) and (min-width: 750px) {
+    .ai-image-grid-{{ ai_gen_id }}__tile:hover
+    .ai-image-grid-{{ ai_gen_id }}__image--color {
+      opacity: 1;
+    }
+
+    .ai-image-grid-{{ ai_gen_id }}__tile:hover
+    .ai-image-grid-{{ ai_gen_id }}__image--original {
+      opacity: 0;
+    }
+  }
+
+  /* KEYBOARD ACCESSIBILITY */
+  .ai-image-grid-{{ ai_gen_id }}__tile:focus-within
+  .ai-image-grid-{{ ai_gen_id }}__image--color {
+    opacity: 1;
+  }
+
+  .ai-image-grid-{{ ai_gen_id }}__tile:focus-within
+  .ai-image-grid-{{ ai_gen_id }}__image--original {
+    opacity: 0;
+  }
+
+  /* PLACEHOLDER */
+  .ai-image-grid-{{ ai_gen_id }}__placeholder {
+    background: #fff;
+  }
+
+  .ai-image-grid-{{ ai_gen_id }}__placeholder svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* MOBILE */
+  @media screen and (max-width: 749px) {
+    .ai-image-grid-{{ ai_gen_id }} {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .ai-image-grid-{{ ai_gen_id }}__grid {
+      grid-template-columns: repeat(auto-fill, minmax(min({{ block.settings.mobile_tile_width }}px, 100%), 1fr));
+      grid-template-rows: repeat(2, {{ block.settings.mobile_tile_height }}px);
+      grid-auto-flow: row;
+      width: 100%;
+      max-height: calc(({{ block.settings.mobile_tile_height }}px * 2) + {{ block.settings.gap }}px);
+      overflow: hidden;
+    }
+
+    .ai-image-grid-{{ ai_gen_id }}__tile {
+      width: 100%;
+      height: {{ block.settings.mobile_tile_height }}px;
+    }
+
+    /* MOBILE ACTIVE TILE */
+    .ai-image-grid-{{ ai_gen_id }}__tile.is-active
+    .ai-image-grid-{{ ai_gen_id }}__image--color {
+      opacity: 1;
+    }
+
+    .ai-image-grid-{{ ai_gen_id }}__tile.is-active
+    .ai-image-grid-{{ ai_gen_id }}__image--original {
+      opacity: 0;
+    }
+
+  }
+
+  /* REDUCED MOTION */
+  @media (prefers-reduced-motion: reduce) {
+    .ai-image-grid-{{ ai_gen_id }}__image {
+      transition: none;
+    }
+  }
+{% endstyle %}
+
+<div
+  class="ai-image-grid-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-image-grid-{{ ai_gen_id }}__grid">
+
+    {% comment %}
+      Generate plenty of repeated tiles.
+      CSS auto-fill determines how many columns fit in the available width,
+      based on the selected tile minimum width.
+      Only the first two rows are visible because the grid is clipped.
+    {% endcomment %}
+
+    {% for tile_index in (1..120) %}
+
+      {% assign image_index = tile_index | minus: 1 | modulo: 12 | plus: 1 %}
+
+      {% liquid
+        assign original_key = 'image_' | append: image_index | append: '_original'
+        assign color_key = 'image_' | append: image_index | append: '_color'
+
+        assign original_image = block.settings[original_key]
+        assign color_image = block.settings[color_key]
+      %}
+
+      <div
+        class="ai-image-grid-{{ ai_gen_id }}__tile"
+
+        {% if color_image != blank and original_image != blank %}
+          data-tap-toggle="true"
+        {% endif %}
+      >
+
+        {% if original_image != blank %}
+
+          <img
+            class="ai-image-grid-{{ ai_gen_id }}__image ai-image-grid-{{ ai_gen_id }}__image--original"
+            src="{{ original_image | image_url: width: 500 }}"
+            alt="{{ original_image.alt | escape }}"
+            loading="lazy"
+            width="{{ original_image.width }}"
+            height="{{ original_image.height }}"
+          >
+
+          {% if color_image != blank %}
+
+            <img
+              class="ai-image-grid-{{ ai_gen_id }}__image ai-image-grid-{{ ai_gen_id }}__image--color"
+              src="{{ color_image | image_url: width: 500 }}"
+              alt="{{ color_image.alt | escape }}"
+              loading="lazy"
+              width="{{ color_image.width }}"
+              height="{{ color_image.height }}"
+            >
+
+          {% endif %}
+
+        {% else %}
+
+          <div class="ai-image-grid-{{ ai_gen_id }}__placeholder">
+            {{ 'image' | placeholder_svg_tag }}
+          </div>
+
+        {% endif %}
+
+      </div>
+
+    {% endfor %}
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    const gridSelector = '.ai-image-grid-{{ ai_gen_id }}';
+
+    function initializeTapToggle() {
+      const grids = document.querySelectorAll(
+        gridSelector + ':not([data-tap-initialized])'
+      );
+
+      grids.forEach(function (grid) {
+        grid.setAttribute('data-tap-initialized', 'true');
+
+        grid.addEventListener('click', function (event) {
+          if (!window.matchMedia('(max-width: 749px)').matches) {
+            return;
+          }
+
+          const tile = event.target.closest(
+            '[data-tap-toggle="true"]'
+          );
+
+          if (!tile || !grid.contains(tile)) {
+            return;
+          }
+
+          tile.classList.toggle('is-active');
+        });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener(
+        'DOMContentLoaded',
+        initializeTapToggle
+      );
+    } else {
+      initializeTapToggle();
+    }
+
+    document.addEventListener(
+      'shopify:section:load',
+      initializeTapToggle
+    );
+
+    document.addEventListener(
+      'shopify:block:select',
+      initializeTapToggle
+    );
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hover image grid",
+  "settings": [
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop container width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Desktop tile dimensions"
+    },
+    {
+      "type": "range",
+      "id": "desktop_tile_width",
+      "label": "Desktop minimum tile width",
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "desktop_tile_height",
+      "label": "Desktop tile height",
+      "min": 20,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Mobile tile dimensions"
+    },
+    {
+      "type": "range",
+      "id": "mobile_tile_width",
+      "label": "Mobile minimum tile width",
+      "min": 15,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_tile_height",
+      "label": "Mobile tile height",
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Grid gap",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "transition_duration",
+      "label": "Transition duration",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "unit": "s",
+      "default": 0.5
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_4_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_4_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_5_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_5_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_6_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_6_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_7_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_7_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_8_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_8_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 9"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_9_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_9_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 10"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_10_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_10_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 11"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_11_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_11_color",
+      "label": "Color image"
+    },
+
+    {
+      "type": "header",
+      "content": "Image pair 12"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_12_original",
+      "label": "Original image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_12_color",
+      "label": "Color image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hover image grid"
+    }
+  ],
+  "class": "hover-image-grid"
+}
+{% endschema %}
